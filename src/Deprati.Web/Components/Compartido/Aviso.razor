@@ -1,0 +1,10 @@
+@if (!string.IsNullOrEmpty(Mensaje))
+{
+    <p class="aviso @Tipo" role="@(Tipo == "error" ? "alert" : "status")">@Mensaje</p>
+}
+
+@code {
+    [Parameter] public string? Mensaje { get; set; }
+    /// <summary>"error", "ok" o "nota".</summary>
+    [Parameter] public string Tipo { get; set; } = "error";
+}

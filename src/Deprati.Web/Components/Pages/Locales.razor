@@ -1,0 +1,63 @@
+@page "/locales"
+@inherits PaginaBase
+
+<PageTitle>Locales · Deprati</PageTitle>
+
+<div class="buscador">
+    <Icono Nombre="buscar" Tam="20" />
+    <input type="search" placeholder="BUSCA UNA TIENDA" aria-label="Busca una tienda" @bind="busqueda" @bind:event="oninput" />
+</div>
+
+<Aviso Mensaje="@Error" />
+
+@if (Cargando)
+{
+    <div class="cargador"></div>
+}
+else if (Error is null && Filtrados.Count == 0)
+{
+    <p class="tenue centrado">Ninguna tienda coincide con "@busqueda".</p>
+}
+else
+{
+    <ul class="lista">
+        @foreach (var local in Filtrados)
+        {
+            var abierto = local.EstaAbierto(ahora);
+            <li class="pila">
+                <div class="fila">
+                    <h2 style="font-size: 17px; font-weight: 600">@local.Nombre</h2>
+                    @if (local.EsDemo)
+                    {
+                        <span class="etiqueta">Demo</span>
+                    }
+                </div>
+                <p class="tenue">@local.Direccion · @local.Ciudad</p>
+                <div class="fila" style="justify-content: flex-start">
+                    <span class="etiqueta @(abierto ? "verde" : "")">@(abierto ? "Abierto" : "Cerrado")</span>
+                    <span class="tenue">
+                        @(abierto ? $"hasta {local.Cierra:HH\\:mm}" : $"abre a las {local.Abre:HH\\:mm}")
+                    </span>
+                </div>
+                <p><span class="tenue">Teléfono</span> &nbsp; @local.Telefono</p>
+                <a class="boton bloque" target="_blank" rel="noopener"
+                   href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString($"Deprati {local.Ciudad}")">
+                    <Icono Nombre="mapa" Tam="20" /> Ver en el mapa
+                </a>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<Local> locales = [];
+    private string busqueda = "";
+    private readonly TimeOnly ahora = TimeOnly.FromDateTime(DateTime.Now);
+
+    private List<Local> Filtrados => locales
+        .Where(l => l.Nombre.Contains(busqueda.Trim(), StringComparison.CurrentCultureIgnoreCase)
+                 || l.Ciudad.Contains(busqueda.Trim(), StringComparison.CurrentCultureIgnoreCase))
+        .ToList();
+
+    protected override async Task CargarAsync() => locales = await Api.Locales();
+}

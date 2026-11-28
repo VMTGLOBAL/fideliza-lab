@@ -1,0 +1,6 @@
+[
+  {"codigo": "BIENVENIDA10", "titulo": "10% en tu primera compra", "descripcion": "Cupón de ejemplo. Aplica sobre el subtotal de cualquier compra.", "descuento_pct": 10, "monto_minimo": 0, "vence_el": "2027-12-31"},
+  {"codigo": "MODA15", "titulo": "15% en compras desde $50", "descripcion": "Cupón de ejemplo. Requiere un subtotal mínimo de $50.", "descuento_pct": 15, "monto_minimo": 50, "vence_el": "2027-12-31"},
+  {"codigo": "HOGAR5", "titulo": "5% en compras desde $200", "descripcion": "Cupón de ejemplo. Requiere un subtotal mínimo de $200.", "descuento_pct": 5, "monto_minimo": 200, "vence_el": "2027-12-31"},
+  {"codigo": "VERANO20", "titulo": "20% de temporada", "descripcion": "Cupón de ejemplo ya vencido, para mostrar ese estado.", "descuento_pct": 20, "monto_minimo": 0, "vence_el": "2026-10-31"}
+]

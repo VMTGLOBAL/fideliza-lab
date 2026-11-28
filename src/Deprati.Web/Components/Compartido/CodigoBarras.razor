@@ -1,0 +1,28 @@
+<svg class="codigo-barras" viewBox="0 0 @Formato.Svg(anchoTotal) 10" preserveAspectRatio="none" shape-rendering="crispEdges"
+     role="img" aria-label="Código de barras @Codigo">
+    @foreach (var (x, ancho) in rectangulos)
+    {
+        <rect x="@x" y="0" width="@ancho" height="10" fill="#000" />
+    }
+</svg>
+
+@code {
+    private const int Margen = 10;
+
+    [Parameter, EditorRequired] public string Codigo { get; set; } = "";
+
+    private readonly List<(int X, int Ancho)> rectangulos = [];
+    private int anchoTotal;
+
+    protected override void OnParametersSet()
+    {
+        rectangulos.Clear();
+        var x = Margen;
+        foreach (var barra in CodigoBarrasItf.Generar(Codigo))
+        {
+            if (barra.EsBarra) rectangulos.Add((x, barra.Ancho));
+            x += barra.Ancho;
+        }
+        anchoTotal = x + Margen;
+    }
+}

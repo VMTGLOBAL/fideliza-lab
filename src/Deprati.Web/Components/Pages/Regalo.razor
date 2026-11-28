@@ -1,0 +1,158 @@
+@page "/regalo"
+@inherits PaginaBase
+
+<PageTitle>Tarjeta de regalo · Deprati</PageTitle>
+
+<h1 class="titulo-pagina">Tarjeta de regalo</h1>
+
+<Aviso Mensaje="@Error" />
+
+@if (Cargando)
+{
+    <div class="cargador"></div>
+}
+else if (emitida is not null)
+{
+    <Aviso Tipo="ok" Mensaje="¡Listo! La tarjeta de regalo fue emitida." />
+    <div class="regalo-arte @emitida.Estilo">
+        <span class="marca">Deprati</span>
+        <span class="monto">@Formato.Dinero(emitida.Monto)</span>
+    </div>
+    <section class="tarjeta pila" style="margin-top: 16px">
+        <div>
+            <p class="tenue pequeno">Código</p>
+            <p class="total">@emitida.Codigo</p>
+        </div>
+        <p>Para <strong>@emitida.NombreDestinatario</strong> (@emitida.CorreoDestinatario)</p>
+        @if (emitida.Mensaje.Length > 0)
+        {
+            <p class="tenue">"@emitida.Mensaje"</p>
+        }
+        <p class="tenue pequeno">
+            Prototipo: no se envía ningún correo ni se cobra el monto. Puedes canjear este código en
+            Saldo y recargas → Recarga usando tarjeta de regalo.
+        </p>
+    </section>
+    <div class="pila" style="margin-top: 16px">
+        <a class="boton bloque" href="/saldo">Ir a canjearla</a>
+        <button class="boton secundario bloque" @onclick="Reiniciar">Regalar otra</button>
+    </div>
+}
+else if (opciones is not null)
+{
+    <section class="tarjeta" style="margin-bottom: 16px">
+        <p class="negativo">Paso @paso de 4</p>
+        <h2 style="font-size: 18px">@TituloPaso</h2>
+    </section>
+
+    @if (paso == 1)
+    {
+        <div class="estilos-regalo">
+            @foreach (var opcion in opciones.Estilos)
+            {
+                <button class="estilo-regalo @(estilo == opcion.Id ? "activo" : "")" @onclick="() => estilo = opcion.Id">
+                    <div class="regalo-arte @opcion.Id">
+                        <span class="marca">Deprati</span>
+                        <span>@opcion.Nombre</span>
+                    </div>
+                    <p style="padding: 8px 4px"><strong>@opcion.Nombre</strong><br /><span class="tenue pequeno">@opcion.Descripcion</span></p>
+                </button>
+            }
+        </div>
+    }
+    else if (paso == 2)
+    {
+        <div class="chips envueltos">
+            @foreach (var opcion in opciones.Montos)
+            {
+                <button class="chip @(monto == opcion ? "activo" : "")" @onclick="() => monto = opcion">@Formato.Dinero(opcion)</button>
+            }
+        </div>
+        <p class="tenue pequeno">Montos de ejemplo: el sitio de Deprati no publica los montos disponibles.</p>
+    }
+    else if (paso == 3)
+    {
+        <div class="pila">
+            <label class="campo">Nombre de quien la recibe <input @bind="nombre" maxlength="80" /></label>
+            <label class="campo">Correo de quien la recibe <input type="email" @bind="correo" maxlength="120" /></label>
+            <label class="campo">Mensaje (opcional) <textarea rows="3" maxlength="200" @bind="mensaje"></textarea></label>
+        </div>
+    }
+    else
+    {
+        <div class="regalo-arte @estilo">
+            <span class="marca">Deprati</span>
+            <span class="monto">@Formato.Dinero(monto)</span>
+        </div>
+        <ul class="lista" style="margin-top: 8px">
+            <li class="fila"><span class="tenue">Para</span> <strong>@nombre</strong></li>
+            <li class="fila"><span class="tenue">Correo</span> <span>@correo</span></li>
+            <li class="fila"><span class="tenue">Monto</span> <strong>@Formato.Dinero(monto)</strong></li>
+        </ul>
+    }
+
+    <div class="pila" style="margin-top: 20px">
+        @if (paso < 4)
+        {
+            <button class="boton bloque" disabled="@(!PasoCompleto)" @onclick="() => paso++">Continuar</button>
+        }
+        else
+        {
+            <button class="boton bloque" disabled="@enviando" @onclick="Comprar">Confirmar regalo</button>
+        }
+        @if (paso > 1)
+        {
+            <button class="boton secundario bloque" @onclick="() => paso--">Volver</button>
+        }
+    </div>
+}
+
+@code {
+    private OpcionesTarjetaRegalo? opciones;
+    private TarjetaRegalo? emitida;
+    private int paso = 1;
+    private string estilo = "";
+    private decimal monto;
+    private string nombre = "";
+    private string correo = "";
+    private string mensaje = "";
+    private bool enviando;
+
+    private string TituloPaso => paso switch
+    {
+        1 => "Elige el estilo de tu tarjeta",
+        2 => "Elige el monto del regalo",
+        3 => "¿Para quién es?",
+        _ => "Revisa y confirma",
+    };
+
+    private bool PasoCompleto => paso switch
+    {
+        1 => estilo.Length > 0,
+        2 => monto > 0,
+        3 => !string.IsNullOrWhiteSpace(nombre) && !string.IsNullOrWhiteSpace(correo),
+        _ => true,
+    };
+
+    protected override async Task CargarAsync()
+    {
+        opciones = await Api.OpcionesTarjetaRegalo();
+        estilo = opciones.Estilos[0].Id;
+    }
+
+    private async Task Comprar()
+    {
+        enviando = true;
+        await Ejecutar(async () =>
+            emitida = await Api.ComprarTarjetaRegalo(new SolicitudTarjetaRegalo(estilo, monto, nombre, correo, mensaje)));
+        enviando = false;
+    }
+
+    private void Reiniciar()
+    {
+        emitida = null;
+        paso = 1;
+        monto = 0;
+        nombre = correo = mensaje = "";
+    }
+}

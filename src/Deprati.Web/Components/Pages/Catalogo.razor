@@ -1,0 +1,85 @@
+@page "/catalogo"
+@inherits PaginaBase
+
+<PageTitle>Catálogo · Deprati</PageTitle>
+
+<div class="buscador">
+    <Icono Nombre="buscar" Tam="20" />
+    <input type="search" placeholder="¿QUÉ ESTÁS BUSCANDO?" aria-label="Buscar productos" @bind="busqueda" @bind:event="oninput" />
+</div>
+
+<Aviso Mensaje="@Error" />
+
+@if (Cargando)
+{
+    <div class="cargador"></div>
+}
+else if (Error is null)
+{
+    <div class="chips">
+        <button class="chip @(Categoria is null ? "activo" : "")" @onclick="() => Elegir(null)">Todo</button>
+        @foreach (var nombre in categorias)
+        {
+            <button class="chip @(Categoria == nombre ? "activo" : "")" @onclick="() => Elegir(nombre)">@nombre</button>
+        }
+    </div>
+
+    <p class="tenue pequeno" style="margin-bottom: 12px">@Filtrados.Count productos</p>
+
+    @if (Filtrados.Count == 0)
+    {
+        <p class="tenue centrado">No hay productos que coincidan con tu búsqueda.</p>
+    }
+    else
+    {
+        <div class="productos">
+            @foreach (var producto in Filtrados)
+            {
+                <a class="producto" href="/producto/@producto.Sku" @key="producto.Sku">
+                    <ImagenProducto Producto="producto" />
+                    <span class="producto-marca">@producto.Marca</span>
+                    <span class="producto-nombre">@producto.Nombre</span>
+                    <span>
+                        <span class="precio">@Formato.Dinero(producto.Precio)</span>
+                        @if (producto.TieneDescuento)
+                        {
+                            <span class="precio-anterior">@Formato.Dinero(producto.PrecioAnterior!.Value)</span>
+                        }
+                    </span>
+                    @if (!producto.Disponible)
+                    {
+                        <span class="etiqueta">Agotado</span>
+                    }
+                </a>
+            }
+        </div>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery] public string? Categoria { get; set; }
+
+    private List<Producto> productos = [];
+    private List<string> categorias = [];
+    private string busqueda = "";
+
+    private List<Producto> Filtrados => productos
+        .Where(p => Categoria is null || p.Categoria == Categoria)
+        .Where(p => p.Nombre.Contains(busqueda.Trim(), StringComparison.CurrentCultureIgnoreCase)
+                 || p.Marca.Contains(busqueda.Trim(), StringComparison.CurrentCultureIgnoreCase))
+        .ToList();
+
+    protected override async Task CargarAsync()
+    {
+        productos = await Api.Productos();
+        // Se muestran las categorías principales del sitio, en su orden, que tienen productos cargados.
+        var conProductos = productos.Select(p => p.Categoria).ToHashSet();
+        categorias = (await Api.Categorias())
+            .Where(c => c.PadreId is null && conProductos.Contains(c.Nombre))
+            .Select(c => c.Nombre)
+            .ToList();
+    }
+
+    private void Elegir(string? categoria) =>
+        Navegacion.NavigateTo(categoria is null ? "/catalogo" : $"/catalogo?categoria={Uri.EscapeDataString(categoria)}");
+}

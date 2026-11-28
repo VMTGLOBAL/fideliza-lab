@@ -1,0 +1,111 @@
+@page "/producto/{Sku}"
+@inherits PaginaBase
+@inject EstadoCarrito Carrito
+
+<PageTitle>@(producto?.Nombre ?? "Producto") · Deprati</PageTitle>
+
+<p class="pequeno tenue" style="margin-bottom: 12px; text-transform: uppercase">
+    <a href="/catalogo">Catálogo</a>
+    @if (producto is not null)
+    {
+        <span> / <a href="/catalogo?categoria=@Uri.EscapeDataString(producto.Categoria)">@producto.Categoria</a> / @producto.Subcategoria</span>
+    }
+</p>
+
+<Aviso Mensaje="@Error" />
+
+@if (Cargando)
+{
+    <div class="cargador"></div>
+}
+else if (producto is not null)
+{
+    <div class="detalle-imagen">
+        <ImagenProducto Producto="producto" />
+    </div>
+
+    <p class="producto-marca">@producto.Marca</p>
+    <h1 style="font-size: 20px; font-weight: 500">@producto.Nombre</h1>
+    <p class="tenue pequeno">Código: @producto.Sku</p>
+
+    <p style="margin: 12px 0">
+        <span class="precio grande">@Formato.Dinero(producto.Precio)</span>
+        @if (producto.TieneDescuento)
+        {
+            <span class="precio-anterior grande">@Formato.Dinero(producto.PrecioAnterior!.Value)</span>
+        }
+    </p>
+
+    @if (producto.ListaColores.Length > 0)
+    {
+        <p class="pequeno"><strong>Color:</strong> @string.Join(", ", producto.ListaColores)</p>
+    }
+
+    @if (producto.ListaTallas.Length > 0)
+    {
+        <h2 class="subtitulo" style="margin-top: 16px">Talla</h2>
+        <div class="chips envueltos">
+            @foreach (var opcion in producto.ListaTallas)
+            {
+                <button class="chip @(talla == opcion ? "activo" : "")" @onclick="() => talla = opcion">@opcion</button>
+            }
+        </div>
+    }
+
+    <div class="fila" style="margin: 16px 0">
+        <strong>Cantidad</strong>
+        <div class="cantidad">
+            <button aria-label="Quitar una unidad" @onclick="() => cantidad = Math.Max(1, cantidad - 1)">−</button>
+            <span>@cantidad</span>
+            <button aria-label="Agregar una unidad" @onclick="() => cantidad = Math.Min(ServicioPedidos.CantidadMaximaPorLinea, cantidad + 1)">+</button>
+        </div>
+    </div>
+
+    @if (agregado)
+    {
+        <Aviso Tipo="ok" Mensaje="Agregado a tu carrito." />
+        <a class="boton bloque" href="/carrito">Ver mi carrito</a>
+    }
+    else
+    {
+        <button class="boton bloque" disabled="@(!producto.Disponible)" @onclick="Agregar">
+            @(producto.Disponible ? "Agregar a mi carrito" : "Agotado")
+        </button>
+    }
+
+    <p style="margin-top: 16px">@producto.Descripcion</p>
+
+    @if (!CalculadoraEnvio.PermiteRetiroEnTienda(producto))
+    {
+        <Aviso Tipo="nota" Mensaje="Este producto no aplica para retiro en tienda: solo entrega a domicilio." />
+    }
+    @if (producto.EsDemo)
+    {
+        <Aviso Tipo="nota" Mensaje="Producto de ejemplo: el nombre y el precio no vienen del sitio de Deprati." />
+    }
+    else if (producto.Url.Length > 0)
+    {
+        <p style="margin-top: 12px"><a class="enlace" href="@producto.Url" target="_blank" rel="noopener">Ver en deprati.com.ec</a></p>
+    }
+}
+
+@code {
+    [Parameter] public string Sku { get; set; } = "";
+
+    private Producto? producto;
+    private string talla = "";
+    private int cantidad = 1;
+    private bool agregado;
+
+    protected override async Task CargarAsync()
+    {
+        producto = await Api.Producto(Sku);
+        talla = producto.ListaTallas.FirstOrDefault() ?? "";
+    }
+
+    private void Agregar()
+    {
+        Carrito.Agregar(producto!, talla, cantidad);
+        agregado = true;
+    }
+}

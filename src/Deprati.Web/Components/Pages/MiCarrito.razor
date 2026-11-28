@@ -1,0 +1,204 @@
+@page "/carrito"
+@inherits PaginaBase
+@inject EstadoCarrito Carrito
+
+<PageTitle>Mi carrito · Deprati</PageTitle>
+
+<h1 class="titulo-pagina">Mi carrito</h1>
+
+<Aviso Mensaje="@Error" />
+
+@if (Cargando)
+{
+    <div class="cargador"></div>
+}
+else if (confirmado is not null)
+{
+    <Aviso Tipo="ok" Mensaje="@($"¡Gracias! Tu pedido {confirmado.Numero} fue registrado.")" />
+    <section class="tarjeta pila">
+        <div class="fila"><span class="tenue">Total</span> <span class="total">@Formato.Dinero(confirmado.Total)</span></div>
+        <div class="fila">
+            <span class="tenue">@(confirmado.Modalidad == Modalidad.RetiroEnTienda ? "Retiro en" : "Entrega en")</span>
+            <span>@confirmado.Destino</span>
+        </div>
+        <div class="fila"><span class="tenue">Puntos ganados</span> <strong>+@confirmado.PuntosGanados</strong></div>
+        <p class="tenue pequeno">Prototipo: el pedido queda guardado en la base de datos, pero no se despacha nada ni se procesa ningún pago real.</p>
+    </section>
+    <div class="pila" style="margin-top: 16px">
+        <a class="boton bloque" href="/pedidos">Ver mis pedidos</a>
+        <a class="boton secundario bloque" href="/catalogo">Seguir comprando</a>
+    </div>
+}
+else if (Carrito.Items.Count == 0)
+{
+    <p class="tenue centrado" style="margin: 48px 0 16px">Tu carrito está vacío.</p>
+    <a class="boton bloque" href="/catalogo">Ir al catálogo</a>
+}
+else if (cliente is not null)
+{
+    <ul class="lista">
+        @foreach (var item in Carrito.Items)
+        {
+            <li class="linea-carrito" @key="item">
+                <ImagenProducto Producto="item.Producto" />
+                <div class="pila" style="gap: 6px">
+                    <a href="/producto/@item.Producto.Sku" style="text-decoration: none"><strong>@item.Producto.Nombre</strong></a>
+                    @if (item.Talla.Length > 0)
+                    {
+                        <span class="tenue pequeno">Talla @item.Talla</span>
+                    }
+                    <div class="fila">
+                        <div class="cantidad">
+                            <button aria-label="Quitar una unidad" @onclick="() => CambiarCantidad(item, item.Cantidad - 1)">−</button>
+                            <span>@item.Cantidad</span>
+                            <button aria-label="Agregar una unidad" @onclick="() => CambiarCantidad(item, item.Cantidad + 1)">+</button>
+                        </div>
+                        <span class="precio">@Formato.Dinero(item.Importe)</span>
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+
+    <h2 class="subtitulo">¿Cómo quieres tu pedido?</h2>
+    <div class="opciones">
+        <button class="opcion @(Carrito.Modalidad == Modalidad.RetiroEnTienda ? "activo" : "")" @onclick="() => CambiarModalidad(Modalidad.RetiroEnTienda)">Retiro en tienda</button>
+        <button class="opcion @(Carrito.Modalidad == Modalidad.Domicilio ? "activo" : "")" @onclick="() => CambiarModalidad(Modalidad.Domicilio)">A domicilio</button>
+    </div>
+
+    <div class="pila" style="margin-top: 12px">
+        @if (Carrito.Modalidad == Modalidad.RetiroEnTienda)
+        {
+            <label class="campo">
+                Tienda de retiro
+                <select @bind="localId" @bind:after="Recotizar">
+                    <option value="">Elige una tienda</option>
+                    @foreach (var local in locales)
+                    {
+                        <option value="@local.Id">@local.Nombre (@local.Ciudad)</option>
+                    }
+                </select>
+            </label>
+        }
+        else
+        {
+            <label class="campo">
+                Ciudad
+                <select @bind="ciudad" @bind:after="Recotizar">
+                    @foreach (var opcion in Ciudades)
+                    {
+                        <option value="@opcion">@opcion</option>
+                    }
+                </select>
+            </label>
+            <label class="campo">
+                Dirección de entrega
+                <input placeholder="Calle, número y referencia" maxlength="200" @bind="direccion" @bind:after="Recotizar" />
+            </label>
+        }
+
+        <label class="campo">
+            Cupón
+            <select @bind="Carrito.CodigoCupon" @bind:after="Recotizar">
+                <option value="">Sin cupón</option>
+                @foreach (var cupon in cupones)
+                {
+                    <option value="@cupon.Codigo">@cupon.Codigo · @cupon.Titulo</option>
+                }
+            </select>
+        </label>
+    </div>
+
+    <h2 class="subtitulo">Forma de pago</h2>
+    <div class="opciones">
+        <button class="opcion @(metodoPago == MetodoPago.CreditoDeprati ? "activo" : "")" @onclick="() => metodoPago = MetodoPago.CreditoDeprati">Crédito Deprati</button>
+        <button class="opcion @(metodoPago == MetodoPago.Saldo ? "activo" : "")" @onclick="() => metodoPago = MetodoPago.Saldo">Mi saldo (@Formato.Dinero(cliente.SaldoTotal))</button>
+    </div>
+    <p class="tenue pequeno" style="margin-top: 6px">El pago con Crédito Deprati es simulado; el pago con saldo sí descuenta tu saldo de la app.</p>
+
+    <section class="tarjeta pila" style="margin-top: 16px">
+        <div class="fila"><span>Subtotal</span> <span>@Formato.Dinero(Carrito.Subtotal)</span></div>
+        @if (cotizacion is not null)
+        {
+            @if (cotizacion.Descuento > 0)
+            {
+                <div class="fila"><span>Cupón @Carrito.CodigoCupon</span> <span class="positivo">-@Formato.Dinero(cotizacion.Descuento)</span></div>
+            }
+            <div class="fila">
+                <span>@(Carrito.Modalidad == Modalidad.Domicilio ? "Envío (incluye IVA)" : "Retiro en tienda")</span>
+                <span>@(cotizacion.CostoEnvio > 0 ? Formato.Dinero(cotizacion.CostoEnvio) : "Sin costo")</span>
+            </div>
+            <div class="fila total"><span>Total</span> <span>@Formato.Dinero(cotizacion.Total)</span></div>
+            <p class="tenue pequeno">@cotizacion.TiempoEstimado</p>
+        }
+        else
+        {
+            <p class="tenue pequeno">@(pendiente ?? "Calculando el total…")</p>
+        }
+    </section>
+
+    <button class="boton bloque" style="margin-top: 16px" disabled="@(cotizacion is null || enviando)" @onclick="Confirmar">Confirmar pedido</button>
+}
+
+@code {
+    private static readonly string[] Ciudades =
+        ["Guayaquil", "Quito", "Cuenca", "Manta", "Portoviejo", "Machala", "Ambato", "Loja", "Santo Domingo", "Esmeraldas"];
+
+    private ResumenCliente? cliente;
+    private List<Local> locales = [];
+    private List<Cupon> cupones = [];
+    private int? localId;
+    private string ciudad = Ciudades[0];
+    private string direccion = "";
+    private MetodoPago metodoPago = MetodoPago.CreditoDeprati;
+    private CotizacionPedido? cotizacion;
+    /// <summary>Motivo por el que todavía no se puede calcular el total (por ejemplo, falta la dirección).</summary>
+    private string? pendiente;
+    private Pedido? confirmado;
+    private bool enviando;
+
+    protected override async Task CargarAsync()
+    {
+        cliente = await Api.Cliente();
+        locales = await Api.Locales();
+        cupones = (await Api.Cupones()).Where(c => c.EstaVigente(DateTime.UtcNow)).ToList();
+        await Recotizar();
+    }
+
+    private SolicitudPedido Solicitud() => new(
+        Carrito.Modalidad, localId, ciudad, direccion, metodoPago,
+        string.IsNullOrEmpty(Carrito.CodigoCupon) ? null : Carrito.CodigoCupon,
+        Carrito.Items.Select(i => new LineaPedido(i.Producto.Sku, i.Cantidad, i.Talla)).ToList());
+
+    private async Task Recotizar()
+    {
+        cotizacion = null;
+        pendiente = null;
+        if (Carrito.Items.Count == 0) return;
+        try { cotizacion = await Api.CotizarPedido(Solicitud()); }
+        catch (ErrorApi error) { pendiente = error.Message; }
+    }
+
+    private Task CambiarCantidad(ItemCarrito item, int cantidad)
+    {
+        Carrito.CambiarCantidad(item, cantidad);
+        return Recotizar();
+    }
+
+    private Task CambiarModalidad(Modalidad modalidad)
+    {
+        Carrito.Modalidad = modalidad;
+        return Recotizar();
+    }
+
+    private async Task Confirmar()
+    {
+        enviando = true;
+        await Ejecutar(async () =>
+        {
+            confirmado = await Api.CrearPedido(Solicitud());
+            Carrito.Vaciar();
+        });
+        enviando = false;
+    }
+}

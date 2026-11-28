@@ -1,0 +1,143 @@
+@page "/saldo"
+@inherits PaginaBase
+
+<PageTitle>Saldo prepago · Deprati</PageTitle>
+
+<h1 class="titulo-pagina">Saldo prepago</h1>
+
+<Aviso Mensaje="@Error" />
+<Aviso Tipo="ok" Mensaje="@confirmacion" />
+
+@if (Cargando)
+{
+    <div class="cargador"></div>
+}
+else if (cliente is not null)
+{
+    <section class="tarjeta centrado">
+        <p><strong>Tu saldo prepago disponible es:</strong></p>
+        <p class="cifra" style="margin: 12px 0">@Formato.Dinero(cliente.SaldoPrepago)</p>
+        <button class="enlace" @onclick="() => Alternar(Panel.Record)">Ver record prepago</button>
+    </section>
+
+    <div class="pila" style="margin-top: 16px">
+        <button class="boton secundario bloque" @onclick="() => Alternar(Panel.Recarga)">
+            <Icono Nombre="recarga" Tam="20" /> Recarga saldo prepago
+        </button>
+        <button class="boton secundario bloque" @onclick="() => Alternar(Panel.Tarjeta)">
+            <Icono Nombre="regalo" Tam="20" /> Recarga usando tarjeta de regalo
+        </button>
+    </div>
+
+    @if (panel == Panel.Recarga)
+    {
+        <section class="tarjeta pila" style="margin-top: 16px">
+            <strong>¿Cuánto quieres recargar?</strong>
+            <div class="chips envueltos" style="margin: 0">
+                @foreach (var sugerido in MontosSugeridos)
+                {
+                    <button class="chip @(monto == sugerido ? "activo" : "")" @onclick="() => monto = sugerido">@Formato.Dinero(sugerido)</button>
+                }
+            </div>
+            <label class="campo">
+                Otro monto (entre @Formato.Dinero(Cliente.RecargaMinima) y @Formato.Dinero(Cliente.RecargaMaxima))
+                <input type="number" min="@Cliente.RecargaMinima" max="@Cliente.RecargaMaxima" step="1" @bind="monto" />
+            </label>
+            <p class="tenue pequeno">El cobro es simulado: no se procesa ningún pago real.</p>
+            <button class="boton bloque" disabled="@enviando" @onclick="Recargar">Recargar @Formato.Dinero(monto)</button>
+        </section>
+    }
+    else if (panel == Panel.Tarjeta)
+    {
+        <section class="tarjeta pila" style="margin-top: 16px">
+            <label class="campo">
+                Código de la tarjeta de regalo
+                <input placeholder="TR-0000000000" @bind="codigoTarjeta" />
+            </label>
+            <p class="tenue pequeno">Usa el código de una tarjeta comprada en la sección Tarjeta de regalo.</p>
+            <button class="boton bloque" disabled="@(enviando || string.IsNullOrWhiteSpace(codigoTarjeta))" @onclick="RecargarConTarjeta">Canjear tarjeta</button>
+        </section>
+    }
+    else if (panel == Panel.Record)
+    {
+        <h2 class="subtitulo">Record prepago</h2>
+        @if (movimientos.Count == 0)
+        {
+            <p class="tenue">Todavía no tienes movimientos.</p>
+        }
+        else
+        {
+            <ul class="lista">
+                @foreach (var movimiento in movimientos)
+                {
+                    <li class="fila">
+                        <div>
+                            <strong>@movimiento.Detalle</strong>
+                            <p class="tenue pequeno">@Formato.FechaHora(movimiento.Fecha)</p>
+                        </div>
+                        <span class="@(movimiento.Monto >= 0 ? "positivo" : "negativo")">
+                            @(movimiento.Monto >= 0 ? "+" : "")@Formato.Dinero(movimiento.Monto)
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+    }
+}
+
+@code {
+    private enum Panel { Ninguno, Recarga, Tarjeta, Record }
+
+    private static readonly decimal[] MontosSugeridos = [10m, 20m, 50m, 100m];
+
+    private ResumenCliente? cliente;
+    private List<MovimientoSaldo> movimientos = [];
+    private Panel panel;
+    private decimal monto = 20m;
+    private string codigoTarjeta = "";
+    private string? confirmacion;
+    private bool enviando;
+
+    protected override async Task CargarAsync()
+    {
+        cliente = await Api.Cliente();
+        movimientos = await Api.Movimientos();
+    }
+
+    private void Alternar(Panel elegido)
+    {
+        panel = panel == elegido ? Panel.Ninguno : elegido;
+        confirmacion = null;
+        Error = null;
+    }
+
+    private Task Recargar() => Enviar(async () =>
+    {
+        var movimiento = await Api.Recargar(monto);
+        return $"Recargaste {Formato.Dinero(movimiento.Monto)} a tu saldo prepago.";
+    });
+
+    private Task RecargarConTarjeta() => Enviar(async () =>
+    {
+        var movimiento = await Api.RecargarConTarjeta(codigoTarjeta);
+        codigoTarjeta = "";
+        return $"Canjeaste tu tarjeta de regalo por {Formato.Dinero(movimiento.Monto)}.";
+    });
+
+    private async Task Enviar(Func<Task<string>> operacion)
+    {
+        enviando = true;
+        confirmacion = null;
+        string? mensaje = null;
+        if (await Ejecutar(async () => mensaje = await operacion()))
+        {
+            // Si la recarga se hizo pero el refresco falla, Ejecutar deja el error y no se confirma nada falso.
+            if (await Ejecutar(CargarAsync))
+            {
+                confirmacion = mensaje;
+                panel = Panel.Ninguno;
+            }
+        }
+        enviando = false;
+    }
+}

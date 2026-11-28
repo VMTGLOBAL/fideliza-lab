@@ -1,0 +1,12 @@
+<div class="telon modal-telon" @onclick="AlCerrar"></div>
+<div class="modal" role="dialog" aria-modal="true">
+    <button class="boton-icono modal-cerrar" aria-label="Cerrar" @onclick="AlCerrar">
+        <Icono Nombre="cerrar" />
+    </button>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+    [Parameter] public EventCallback AlCerrar { get; set; }
+}

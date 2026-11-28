@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Deprati.Api/Deprati.Api.csproj" />
+    <Project Path="src/Deprati.Dominio/Deprati.Dominio.csproj" />
+    <Project Path="src/Deprati.Web/Deprati.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Deprati.Pruebas/Deprati.Pruebas.csproj" />
+  </Folder>
+</Solution>

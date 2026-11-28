@@ -1,0 +1,72 @@
+@page "/cupones"
+@inherits PaginaBase
+@inject EstadoCarrito Carrito
+
+<PageTitle>Cupones · Deprati</PageTitle>
+
+<h1 class="titulo-pagina">Cupones</h1>
+
+<Aviso Mensaje="@Error" />
+
+@if (Cargando)
+{
+    <div class="cargador"></div>
+}
+else if (Error is null && cupones.Count == 0)
+{
+    <p class="tenue centrado">No tienes cupones por ahora.</p>
+}
+else
+{
+    <div class="pila">
+        @foreach (var cupon in cupones)
+        {
+            var vigente = cupon.EstaVigente(DateTime.UtcNow);
+            <article class="tarjeta pila">
+                <div class="fila">
+                    <span class="precio">-@cupon.DescuentoPct%</span>
+                    @if (cupon.Usado)
+                    {
+                        <span class="etiqueta">Usado</span>
+                    }
+                    else if (!vigente)
+                    {
+                        <span class="etiqueta">Vencido</span>
+                    }
+                    else
+                    {
+                        <span class="etiqueta verde">Disponible</span>
+                    }
+                </div>
+                <div>
+                    <strong>@cupon.Titulo</strong>
+                    <p class="tenue pequeno">@cupon.Descripcion</p>
+                    <p class="pequeno">Código <strong>@cupon.Codigo</strong> · Vence el @cupon.VenceEl.ToString("dd/MM/yyyy")</p>
+                </div>
+                @if (vigente)
+                {
+                    @if (Carrito.CodigoCupon == cupon.Codigo)
+                    {
+                        <button class="boton secundario compacto" @onclick="() => Carrito.CodigoCupon = string.Empty">Quitar de mi compra</button>
+                    }
+                    else
+                    {
+                        <button class="boton compacto" @onclick="() => Usar(cupon)">Usar en mi compra</button>
+                    }
+                }
+            </article>
+        }
+    </div>
+}
+
+@code {
+    private List<Cupon> cupones = [];
+
+    protected override async Task CargarAsync() => cupones = await Api.Cupones();
+
+    private void Usar(Cupon cupon)
+    {
+        Carrito.CodigoCupon = cupon.Codigo;
+        Navegacion.NavigateTo(Carrito.Items.Count > 0 ? "/carrito" : "/catalogo");
+    }
+}

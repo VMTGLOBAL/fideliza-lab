@@ -1,0 +1,81 @@
+sku,nombre,marca,categoria,subcategoria,precio,precio_anterior,descuento_pct,moneda,imagen_url,url,descripcion_corta,tallas_disponibles,colores_disponibles,disponible,calificacion,peso_kg,es_demo
+17826458,Blusa Manga Sisa Cuello Redondo Isabella,ISABELLA,Mujeres,Blusas y Camisas,19.99,24.99,20,USD,https://images.deprati.com.ec/sys-master/images/hfd/hd6/13410284765214/300Wx450H_17826455_0.webp,https://www.deprati.com.ec/blusa-manga-sisa-cuello-redondo-isabella/p/225A07857904787017,Una blusa versátil que puede acompañarte en diferentes momentos y adaptarse con facilidad a tu estilo.,XS|S|M|L|XL,ROJO,true,,0.3,false
+17833123,Blusa Asimétrica Satinada H&O,H&O,Mujeres,Blusas y Camisas,23.99,29.99,20,USD,https://images.deprati.com.ec/sys-master/images/h01/ha0/13415672709150/300Wx450H_17833124_0.webp,https://www.deprati.com.ec/blusa-asimetrica-satinada-h-o/p/223A07857960367001,La blusa asimétrica satinada de H&O reúne el brillo característico del satín con un delicado detalle de encaje en el ruedo.,XS|S|M|L|XL,NEGRO,true,,0.3,false
+17841846,Camisa Manga Larga Satinada Expressions,EXPRESSIONS,Mujeres,Blusas y Camisas,31.99,39.99,20,USD,https://images.deprati.com.ec/sys-master/images/h83/h82/13409975369758/300Wx450H_17841843_0.webp,https://www.deprati.com.ec/camisa-manga-larga-satinada-expressions/p/230A00236312014011,Eleva tus combinaciones con esta camisa satinada Expressions.,XS|S|M|L|XL|XXL,BLANCO,true,,0.3,false
+17847968,Túnica Manga 3/4 Cuello en V Amanda,AMANDA,Mujeres,Blusas y Camisas,29.59,36.98,20,USD,https://images.deprati.com.ec/sys-master/images/hf1/h87/13430791798814/300Wx450H_17847968_0.webp,https://www.deprati.com.ec/tunica-manga-3-4-cuello-en-v-amanda/p/226A00254106241001,Dale dimensión a tus conjuntos con esta túnica Amanda.,8|10|12|14|16,BLANCO,true,,0.3,false
+17839750,Blusa Unicolor Tipo Chaleco Expressions,EXPRESSIONS,Mujeres,Blusas y Camisas,37.59,46.99,20,USD,https://images.deprati.com.ec/sys-master/images/hf2/hd4/13504678658078/300Wx450H_17839747_0.webp,https://www.deprati.com.ec/blusa-unicolor-tipo-chaleco-expressions/p/230A00370988737011,"Esta blusa unicolor tipo chaleco Expressions destaca por su diseño de manga sisa y sus botones dorados, detalles que aportan un acabado sofisticado.",XS|S|M|L|XL|XXL,VERDE|NEGRO,true,,0.3,false
+DEMO-0101,Vestido Midi Estampado,Marca demo,Mujeres,Vestidos y Enterizos,39.99,49.99,20,USD,,,Producto de ejemplo.,XS|S|M|L,AZUL|ROJO,true,,0.4,true
+DEMO-0102,Jean Recto Tiro Alto,Marca demo,Mujeres,Jeans,31.99,39.99,20,USD,,,Producto de ejemplo.,6|8|10|12|14,AZUL,true,,0.6,true
+DEMO-0103,Blazer Entallado,Marca demo,Mujeres,Blazers y Chalecos,47.99,59.99,20,USD,,,Producto de ejemplo.,S|M|L|XL,NEGRO|BEIGE,true,,0.7,true
+DEMO-0104,Cardigan Tejido Botones,Marca demo,Mujeres,Sweaters y Cardigans,23.99,29.99,20,USD,,,Producto de ejemplo.,S|M|L,GRIS|ROSADO,true,,0.4,true
+DEMO-0105,Cartera Bandolera,Marca demo,Mujeres,Carteras,39.99,,0,USD,,,Producto de ejemplo.,,NEGRO|CAMEL,true,,0.5,true
+DEMO-0106,Camiseta Básica Cuello V,Marca demo,Mujeres,Camisetas y Tops,9.99,,0,USD,,,Producto de ejemplo.,XS|S|M|L|XL,BLANCO|NEGRO|ROJO,true,,0.2,true
+DEMO-0107,Chompa Acolchada,Marca demo,Mujeres,Chaquetas y Chompas,47.99,59.99,20,USD,,,Producto de ejemplo.,S|M|L,VERDE|NEGRO,false,,0.8,true
+DEMO-0201,Camisa Oxford Manga Larga,Marca demo,Hombres,Camisas,23.99,29.99,20,USD,,,Producto de ejemplo.,S|M|L|XL,AZUL|BLANCO,true,,0.3,true
+DEMO-0202,Camiseta Polo Piqué,Marca demo,Hombres,Camisetas y Polos,19.99,24.99,20,USD,,,Producto de ejemplo.,S|M|L|XL|XXL,AZUL|ROJO|BLANCO,true,,0.3,true
+DEMO-0203,Jean Slim Fit,Marca demo,Hombres,Jeans,31.99,39.99,20,USD,,,Producto de ejemplo.,30|32|34|36|38,AZUL|NEGRO,true,,0.7,true
+DEMO-0204,Pantalón Chino,Marca demo,Hombres,Pantalones,31.99,39.99,20,USD,,,Producto de ejemplo.,30|32|34|36,BEIGE|AZUL,true,,0.6,true
+DEMO-0205,Bermuda Cargo,Marca demo,Hombres,Bermudas,19.99,24.99,20,USD,,,Producto de ejemplo.,30|32|34|36,VERDE|BEIGE,true,,0.4,true
+DEMO-0206,Chompa Rompevientos,Marca demo,Hombres,Chaquetas y Chompas,39.99,49.99,20,USD,,,Producto de ejemplo.,S|M|L|XL,NEGRO|AZUL,true,,0.5,true
+DEMO-0207,Buzo Capucha Algodón,Marca demo,Hombres,Buzos,31.99,39.99,20,USD,,,Producto de ejemplo.,S|M|L|XL,GRIS|NEGRO,true,,0.6,true
+DEMO-0208,Reloj Análogo Correa de Cuero,Marca demo,Hombres,Relojes,89.99,99.99,10,USD,,,Producto de ejemplo.,,CAFÉ|NEGRO,true,,0.2,true
+DEMO-0209,Billetera de Cuero,Marca demo,Hombres,Accesorios,24.99,,0,USD,,,Producto de ejemplo.,,NEGRO|CAFÉ,true,,0.1,true
+DEMO-0301,Camiseta Estampada Niño,Marca demo,Niños,Niños,7.99,9.99,20,USD,,,Producto de ejemplo.,4|6|8|10|12,AZUL|VERDE,true,,0.2,true
+DEMO-0302,Vestido Floral Niña,Marca demo,Niños,Niñas,19.99,24.99,20,USD,,,Producto de ejemplo.,4|6|8|10,ROSADO|BLANCO,true,,0.2,true
+DEMO-0303,Jean Elástico Niño,Marca demo,Niños,Niños,15.99,19.99,20,USD,,,Producto de ejemplo.,4|6|8|10|12,AZUL,true,,0.4,true
+DEMO-0304,Conjunto Deportivo Niña,Marca demo,Niños,Niñas,23.99,29.99,20,USD,,,Producto de ejemplo.,4|6|8|10,LILA|ROSADO,true,,0.4,true
+DEMO-0305,Pijama Dos Piezas,Marca demo,Niños,Pijamas,15.99,19.99,20,USD,,,Producto de ejemplo.,4|6|8|10|12,AZUL|ROJO,true,,0.3,true
+DEMO-0306,Body Bebé Pack x3,Marca demo,Niños,Bebés,15.99,19.99,20,USD,,,Producto de ejemplo.,0-3M|3-6M|6-12M,BLANCO,true,,0.2,true
+DEMO-0307,Chompa Capucha Niño,Marca demo,Niños,Niños,23.99,29.99,20,USD,,,Producto de ejemplo.,6|8|10|12,ROJO|AZUL,true,,0.4,true
+DEMO-0308,Mochila Escolar,Marca demo,Niños,Accesorios,24.99,,0,USD,,,Producto de ejemplo.,,AZUL|ROSADO,true,,0.6,true
+DEMO-1201,Sneakers Urbanos Mujer,Marca demo,Zapatos,Mujeres,62.99,89.99,30,USD,,,Producto de ejemplo.,35|36|37|38|39,BLANCO|ROSADO,true,,0.8,true
+DEMO-1202,Tacones Punta Fina,Marca demo,Zapatos,Mujeres,39.99,49.99,20,USD,,,Producto de ejemplo.,35|36|37|38|39,NEGRO|NUDE,true,,0.7,true
+DEMO-1203,Sandalias Planas,Marca demo,Zapatos,Mujeres,23.99,29.99,20,USD,,,Producto de ejemplo.,35|36|37|38,CAMEL|NEGRO,true,,0.4,true
+DEMO-1204,Botines Cierre Lateral,Marca demo,Zapatos,Mujeres,47.99,59.99,20,USD,,,Producto de ejemplo.,35|36|37|38|39,NEGRO|CAFÉ,true,,0.9,true
+DEMO-1205,Sneakers Running Hombre,Marca demo,Zapatos,Hombres,62.99,89.99,30,USD,,,Producto de ejemplo.,39|40|41|42|43,NEGRO|AZUL,true,,0.9,true
+DEMO-1206,Zapatos Casuales de Cuero,Marca demo,Zapatos,Hombres,47.99,59.99,20,USD,,,Producto de ejemplo.,39|40|41|42|43,CAFÉ|NEGRO,true,,1.0,true
+DEMO-1207,Mocasines Clásicos,Marca demo,Zapatos,Hombres,39.99,49.99,20,USD,,,Producto de ejemplo.,39|40|41|42,CAFÉ,true,,0.8,true
+DEMO-1208,Zapatos Escolares,Marca demo,Zapatos,Niños,31.99,39.99,20,USD,,,Producto de ejemplo.,28|30|32|34,NEGRO,true,,0.7,true
+DEMO-1209,Deportivos Velcro Niño,Marca demo,Zapatos,Niños,23.99,29.99,20,USD,,,Producto de ejemplo.,26|28|30|32,AZUL|ROJO,true,,0.5,true
+DEMO-0401,Eau de Parfum Floral 100 ml,Marca demo,Belleza,Perfumes y Splash,89.99,99.99,10,USD,,,Producto de ejemplo.,,,true,,0.4,true
+DEMO-0402,Eau de Toilette Hombre 100 ml,Marca demo,Belleza,Perfumes y Splash,80.99,89.99,10,USD,,,Producto de ejemplo.,,,true,,0.4,true
+DEMO-0403,Splash Corporal Frutal,Marca demo,Belleza,Perfumes y Splash,13.49,14.99,10,USD,,,Producto de ejemplo.,,,true,,0.3,true
+DEMO-0404,Base Líquida Cobertura Media,Marca demo,Belleza,Maquillaje,19.99,24.99,20,USD,,,Producto de ejemplo.,,CLARO|MEDIO|OSCURO,true,,0.1,true
+DEMO-0405,Labial Mate Larga Duración,Marca demo,Belleza,Maquillaje,11.99,14.99,20,USD,,,Producto de ejemplo.,,ROJO|NUDE|VINO,true,,0.1,true
+DEMO-0406,Paleta de Sombras 12 Tonos,Marca demo,Belleza,Maquillaje,23.99,29.99,20,USD,,,Producto de ejemplo.,,,true,,0.2,true
+DEMO-0407,Sérum Facial Vitamina C,Marca demo,Belleza,Cuidado Facial,20.99,29.99,30,USD,,,Producto de ejemplo.,,,true,,0.1,true
+DEMO-0408,Protector Solar FPS 50,Marca demo,Belleza,Cuidado Facial,13.99,19.99,30,USD,,,Producto de ejemplo.,,,true,,0.1,true
+DEMO-0409,Secadora de Cabello 2000 W,Marca demo,Belleza,Cuidado del Cabello,31.99,39.99,20,USD,,,Producto de ejemplo.,,NEGRO,true,,0.8,true
+DEMO-0501,Juego de Sábanas 2 Plazas,Marca demo,Hogar,Dormitorio,31.99,39.99,20,USD,,,Producto de ejemplo.,,BLANCO|GRIS|AZUL,true,,1.2,true
+DEMO-0502,Edredón Reversible Queen,Marca demo,Hogar,Dormitorio,47.99,59.99,20,USD,,,Producto de ejemplo.,,GRIS|BEIGE,true,,2.5,true
+DEMO-0503,Almohada Viscoelástica,Marca demo,Hogar,Dormitorio,19.99,24.99,20,USD,,,Producto de ejemplo.,,BLANCO,true,,1.0,true
+DEMO-0504,Juego de Toallas x3,Marca demo,Hogar,Baño,19.99,24.99,20,USD,,,Producto de ejemplo.,,BLANCO|AZUL|GRIS,true,,1.1,true
+DEMO-0505,Cortina de Baño con Ganchos,Marca demo,Hogar,Baño,11.99,14.99,20,USD,,,Producto de ejemplo.,,BLANCO,true,,0.5,true
+DEMO-0506,Árbol de Navidad 1.80 m,Marca demo,Hogar,Boutique Navideña,79.99,99.99,20,USD,,,Producto de ejemplo.,,VERDE,true,,6.5,true
+DEMO-0507,Set de Esferas Navideñas x24,Marca demo,Hogar,Boutique Navideña,15.99,19.99,20,USD,,,Producto de ejemplo.,,ROJO|DORADO,true,,0.6,true
+DEMO-0508,Luces LED Navideñas 10 m,Marca demo,Hogar,Boutique Navideña,11.99,14.99,20,USD,,,Producto de ejemplo.,,CÁLIDO|MULTICOLOR,true,,0.4,true
+DEMO-0509,Vajilla 16 Piezas,Marca demo,Hogar,Cocina y Mesa,39.99,49.99,20,USD,,,Producto de ejemplo.,,BLANCO,true,,6.0,true
+DEMO-0601,Colchón Resortes 2 Plazas,Marca demo,Colchones,Colchones,299.99,399.99,25,USD,,,Producto de ejemplo.,,,true,,28,true
+DEMO-0602,Colchón Ortopédico Queen,Marca demo,Colchones,Colchones,449.99,599.99,25,USD,,,Producto de ejemplo.,,,true,,35,true
+DEMO-0603,Colchón Espuma 1.5 Plazas,Marca demo,Colchones,Colchones,149.99,199.99,25,USD,,,Producto de ejemplo.,,,true,,18,true
+DEMO-0604,Base de Cama Queen,Marca demo,Colchones,Dormitorio,179.99,199.99,10,USD,,,Producto de ejemplo.,,GRIS|NEGRO,true,,30,true
+DEMO-0605,Protector de Colchón Impermeable,Marca demo,Colchones,Dormitorio,19.99,24.99,20,USD,,,Producto de ejemplo.,,BLANCO,true,,1.0,true
+DEMO-1101,Refrigeradora No Frost 300 L,Marca demo,Electrodomésticos,Refrigeradoras,539.99,599.99,10,USD,,,Producto de ejemplo.,,GRIS,true,,58,true
+DEMO-1102,Refrigeradora Side by Side 600 L,Marca demo,Electrodomésticos,Refrigeradoras,1169.99,1299.99,10,USD,,,Producto de ejemplo.,,GRIS,true,,110,true
+DEMO-1103,Cocina a Gas 4 Quemadores,Marca demo,Electrodomésticos,Cocinas,359.99,399.99,10,USD,,,Producto de ejemplo.,,GRIS|NEGRO,true,,40,true
+DEMO-1104,Lavadora Carga Superior 18 kg,Marca demo,Electrodomésticos,Lavadoras y Secadoras,449.99,499.99,10,USD,,,Producto de ejemplo.,,BLANCO|GRIS,true,,42,true
+DEMO-1105,Licuadora 600 W Vaso de Vidrio,Marca demo,Electrodomésticos,Electromenores,47.99,59.99,20,USD,,,Producto de ejemplo.,,NEGRO|ROJO,true,,3.5,true
+DEMO-1106,Freidora de Aire 5 L,Marca demo,Electrodomésticos,Electromenores,79.99,99.99,20,USD,,,Producto de ejemplo.,,NEGRO,true,,5.0,true
+DEMO-1107,Cafetera de Goteo 12 Tazas,Marca demo,Electrodomésticos,Electromenores,31.99,39.99,20,USD,,,Producto de ejemplo.,,NEGRO,true,,2.0,true
+DEMO-1108,Microondas 20 L,Marca demo,Electrodomésticos,Electromenores,99.99,,0,USD,,,Producto de ejemplo.,,GRIS,true,,11,true
+DEMO-0701,Televisor LED 55 pulgadas 4K,Marca demo,Tecnología,TV y Video,479.99,599.99,20,USD,,,Producto de ejemplo.,,,true,,16,true
+DEMO-0702,Televisor LED 43 pulgadas Full HD,Marca demo,Tecnología,TV y Video,319.99,399.99,20,USD,,,Producto de ejemplo.,,,true,,9,true
+DEMO-0703,Barra de Sonido 2.1,Marca demo,Tecnología,Audio,159.99,199.99,20,USD,,,Producto de ejemplo.,,NEGRO,true,,5,true
+DEMO-0704,Audífonos Inalámbricos,Marca demo,Tecnología,Audio,39.99,49.99,20,USD,,,Producto de ejemplo.,,NEGRO|BLANCO,true,,0.2,true
+DEMO-0705,Parlante Bluetooth Portátil,Marca demo,Tecnología,Audio,47.99,59.99,20,USD,,,Producto de ejemplo.,,NEGRO|AZUL|ROJO,true,,0.9,true
+DEMO-0706,Celular 128 GB,Marca demo,Tecnología,Celulares,339.99,399.99,15,USD,,,Producto de ejemplo.,,NEGRO|AZUL,true,,0.4,true
+DEMO-0707,Celular 256 GB,Marca demo,Tecnología,Celulares,509.99,599.99,15,USD,,,Producto de ejemplo.,,NEGRO|PLATA,true,,0.4,true
+DEMO-0708,Laptop 15 pulgadas 16 GB RAM,Marca demo,Tecnología,Laptops y Desktop,719.99,899.99,20,USD,,,Producto de ejemplo.,,GRIS,true,,2.4,true
+DEMO-0709,Combo Teclado y Mouse Inalámbrico,Marca demo,Tecnología,Regalos y Combos,24.99,,0,USD,,,Producto de ejemplo.,,NEGRO,true,,0.8,true
+DEMO-0710,Tablet 10 pulgadas 64 GB,Marca demo,Tecnología,Tablets,159.99,199.99,20,USD,,,Producto de ejemplo.,,GRIS|NEGRO,true,,0.6,true
+DEMO-0606,Juego de Almohadas x2,Marca demo,Colchones,Dormitorio,23.99,29.99,20,USD,,,Producto de ejemplo.,,BLANCO,true,,1.4,true

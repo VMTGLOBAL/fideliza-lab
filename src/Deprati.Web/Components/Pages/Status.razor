@@ -1,0 +1,85 @@
+@page "/status"
+@inherits PaginaBase
+
+<PageTitle>Status · Deprati</PageTitle>
+
+<h1 class="titulo-pagina">Nivel y puntos acumulados</h1>
+
+<Aviso Mensaje="@Error" />
+
+@if (Cargando)
+{
+    <div class="cargador"></div>
+}
+else if (cliente is not null)
+{
+    <svg class="medidor" viewBox="0 0 200 180" role="img" aria-label="@cliente.Puntos puntos, nivel @cliente.NivelActual.Nombre">
+        <g fill="none" stroke-width="14" stroke-linecap="round" transform="rotate(135 100 100)">
+            <circle class="medidor-fondo" cx="100" cy="100" r="80" stroke-dasharray="@Formato.Svg(Arco) @Formato.Svg(Circunferencia)" />
+            @if (Avance > 0)
+            {
+                <circle class="medidor-avance" cx="100" cy="100" r="80" stroke-dasharray="@Formato.Svg(Arco * Avance) @Formato.Svg(Circunferencia)" />
+            }
+        </g>
+        <text class="medidor-numero" x="100" y="108" text-anchor="middle">@cliente.Puntos</text>
+        <text class="medidor-texto" x="100" y="130" text-anchor="middle">puntos</text>
+    </svg>
+
+    <div class="niveles">
+        @foreach (var nivel in niveles)
+        {
+            <div class="nivel @(nivel == cliente.NivelActual ? "actual" : "")">
+                <strong>@nivel.PuntosMinimos</strong>
+                @nivel.Nombre
+            </div>
+        }
+    </div>
+
+    <p class="centrado" style="margin-top: 12px">
+        @if (cliente.NivelSiguiente is { } siguiente)
+        {
+            <span>Te faltan <strong>@cliente.PuntosParaSiguiente puntos</strong> para llegar a @siguiente.Nombre.</span>
+        }
+        else
+        {
+            <span>Ya estás en el nivel más alto.</span>
+        }
+    </p>
+
+    <a class="tarjeta fila" href="/pedidos" style="margin-top: 16px; text-decoration: none">
+        <strong>Ver historial de consumos</strong>
+        <Icono Nombre="flecha" />
+    </a>
+
+    <h2 class="subtitulo">Beneficios</h2>
+    <div class="pila">
+        @foreach (var nivel in niveles)
+        {
+            <div class="tarjeta fila">
+                <div>
+                    <strong>@nivel.Nombre</strong>
+                    <p class="tenue pequeno">@nivel.Beneficio</p>
+                </div>
+                <span class="precio">@nivel.PorcentajeSaldoGanado.ToString("0%")</span>
+            </div>
+        }
+    </div>
+
+    <Aviso Tipo="nota" Mensaje="Programa de ejemplo: ganas 1 punto por cada $10 de compra. Deprati no publica un programa de puntos en su sitio." />
+}
+
+@code {
+    private const double Circunferencia = 2 * Math.PI * 80;
+    private const double Arco = Circunferencia * 0.75;
+
+    private ResumenCliente? cliente;
+    private Nivel[] niveles = [];
+
+    private double Avance => Math.Min(1.0, (double)cliente!.Puntos / niveles[^1].PuntosMinimos);
+
+    protected override async Task CargarAsync()
+    {
+        niveles = await Api.Niveles();
+        cliente = await Api.Cliente();
+    }
+}

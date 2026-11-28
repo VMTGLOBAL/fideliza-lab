@@ -1,0 +1,8 @@
+[
+  {"nombre": "Deprati Demo - Centro", "ciudad": "Guayaquil", "direccion": "Dirección de ejemplo, centro de Guayaquil", "telefono": "(04) 3731800", "abre": "10:00", "cierra": "20:00", "es_demo": true},
+  {"nombre": "Deprati Demo - Norte", "ciudad": "Guayaquil", "direccion": "Dirección de ejemplo, norte de Guayaquil", "telefono": "(04) 3731800", "abre": "10:00", "cierra": "21:00", "es_demo": true},
+  {"nombre": "Deprati Demo - Sur", "ciudad": "Guayaquil", "direccion": "Dirección de ejemplo, sur de Guayaquil", "telefono": "(04) 3731800", "abre": "10:00", "cierra": "21:00", "es_demo": true},
+  {"nombre": "Deprati Demo - Samborondón", "ciudad": "Samborondón", "direccion": "Dirección de ejemplo, vía a Samborondón", "telefono": "(04) 3731800", "abre": "10:00", "cierra": "21:00", "es_demo": true},
+  {"nombre": "Deprati Demo - Quito Norte", "ciudad": "Quito", "direccion": "Dirección de ejemplo, norte de Quito", "telefono": "(02) 3950400", "abre": "10:00", "cierra": "20:30", "es_demo": true},
+  {"nombre": "Deprati Demo - Quito Sur", "ciudad": "Quito", "direccion": "Dirección de ejemplo, sur de Quito", "telefono": "(02) 3950400", "abre": "10:00", "cierra": "20:30", "es_demo": true}
+]

@@ -1,0 +1,21 @@
+<div class="imagen-producto">
+    @if (Producto.TieneDescuento && Producto.DescuentoPct > 0)
+    {
+        <span class="etiqueta roja">-@Producto.DescuentoPct%</span>
+    }
+    @if (Producto.EsDemo)
+    {
+        <span class="etiqueta demo">Demo</span>
+    }
+    <span>@Producto.Subcategoria</span>
+    @if (!string.IsNullOrEmpty(Producto.ImagenUrl))
+    {
+        @* La foto se enlaza desde deprati.com.ec sin copiarla; si no carga, queda el texto de la subcategoría. *@
+        <img src="@Producto.ImagenUrl" alt="@Producto.Nombre" loading="lazy" referrerpolicy="no-referrer"
+             onerror="this.style.display='none'" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Producto Producto { get; set; } = default!;
+}

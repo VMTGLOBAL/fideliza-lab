@@ -1,0 +1,31 @@
+<svg class="icono" viewBox="0 0 24 24" width="@Tam" height="@Tam" fill="none" stroke="currentColor" stroke-width="1.8"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="@Trazo" />
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Nombre { get; set; } = "";
+    [Parameter] public int Tam { get; set; } = 24;
+
+    private string Trazo => Nombre switch
+    {
+        "inicio" => "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+        "estrella" => "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+        "cupon" => "M4 7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4zM14 6v12",
+        "tienda" => "M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5",
+        "campana" => "M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4",
+        "menu" => "M3 6h18M3 12h18M3 18h18",
+        "carrito" => "M3 4h2l2.5 11h10L20 7H6.5M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
+        "regalo" => "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1-3-5-3-5-1s3 1 5 1zm0 0c1-3 5-3 5-1s-3 1-5 1z",
+        "recarga" => "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8",
+        "codigo" => "M4 5v14M7 5v14M11 5v14M14 5v14M17 5v14M20 5v14",
+        "basura" => "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+        "flecha" => "M5 12h14M13 6l6 6-6 6",
+        "cerrar" => "M6 6l12 12M18 6L6 18",
+        "buscar" => "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
+        "bolsa" => "M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2",
+        "camion" => "M2 7h11v9H2zM13 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+        "mapa" => "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+        _ => "",
+    };
+}

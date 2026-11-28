@@ -1,0 +1,58 @@
+@page "/notificaciones"
+@inherits PaginaBase
+
+<PageTitle>Notificaciones · Deprati</PageTitle>
+
+<h1 class="titulo-pagina">Notificaciones</h1>
+
+<Aviso Mensaje="@Error" />
+
+@if (Cargando)
+{
+    <div class="cargador"></div>
+}
+else if (Error is null && notificaciones.Count == 0)
+{
+    <p class="tenue centrado">No tienes notificaciones.</p>
+}
+else
+{
+    @foreach (var notificacion in notificaciones)
+    {
+        <article class="tarjeta notificacion" @key="notificacion.Id">
+            <div class="notificacion-imagen">
+                <img src="@notificacion.ImagenUrl" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+            </div>
+            <div class="notificacion-cuerpo">
+                <p class="fila pequeno tenue" style="justify-content: flex-start">
+                    @Formato.Fecha(notificacion.Fecha)
+                    @if (notificacion.Nueva)
+                    {
+                        <span class="etiqueta roja">Nuevo</span>
+                    }
+                </p>
+                <a href="@notificacion.Url" target="_blank" rel="noopener">@notificacion.Titulo</a>
+            </div>
+            <button class="boton-icono" aria-label="Eliminar notificación" @onclick="() => Eliminar(notificacion)">
+                <Icono Nombre="basura" />
+            </button>
+        </article>
+    }
+}
+
+@code {
+    private List<Notificacion> notificaciones = [];
+
+    protected override async Task CargarAsync()
+    {
+        notificaciones = await Api.Notificaciones();
+        // La lista conserva la marca "Nuevo" en esta visita; el punto rojo del menú se apaga al navegar.
+        if (notificaciones.Any(n => n.Nueva)) await Api.MarcarNotificacionesLeidas();
+    }
+
+    private Task Eliminar(Notificacion notificacion) => Ejecutar(async () =>
+    {
+        await Api.EliminarNotificacion(notificacion.Id);
+        notificaciones.Remove(notificacion);
+    });
+}

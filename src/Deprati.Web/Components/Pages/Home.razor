@@ -1,0 +1,128 @@
+﻿@page "/"
+@inherits PaginaBase
+@inject EstadoCarrito Carrito
+
+<PageTitle>Inicio · Deprati</PageTitle>
+
+<Aviso Mensaje="@Error" />
+
+@if (Cargando)
+{
+    <div class="cargador"></div>
+}
+else if (cliente is not null)
+{
+    <section class="heroe">
+        <div class="heroe-nivel">
+            <div class="insignia-nivel">@cliente.NivelActual.Nombre[0]</div>
+            Nivel @cliente.NivelActual.Nombre
+        </div>
+        <div>
+            <h1>¡Hola @cliente.Nombre!</h1>
+            <p>Tienes <strong>@cliente.Puntos puntos</strong> acumulados.</p>
+            @if (cliente.NivelSiguiente is { } siguiente)
+            {
+                <p class="destacado">¡Te faltan @cliente.PuntosParaSiguiente puntos para subir a @siguiente.Nombre!</p>
+            }
+        </div>
+    </section>
+
+    <section class="tarjeta saldos">
+        <div>
+            <p class="tenue">Saldo total</p>
+            <p class="cifra roja">@Formato.Dinero(cliente.SaldoTotal)</p>
+            <p class="pequeno">Prepago: <strong>@Formato.Dinero(cliente.SaldoPrepago)</strong></p>
+            <p class="pequeno">Ganado: <strong>@Formato.Dinero(cliente.SaldoGanado)</strong></p>
+        </div>
+        <div class="borde-izq">
+            <p class="tenue">Tus puntos</p>
+            <p class="cifra">@cliente.Puntos</p>
+            <a class="enlace pequeno" href="/status">Ver mi nivel</a>
+        </div>
+    </section>
+
+    @if (banners.Count > 0)
+    {
+        <section class="carrusel" aria-label="Promociones">
+            @foreach (var banner in banners)
+            {
+                <a class="banner" href="@banner.Url" target="_blank" rel="noopener">
+                    <span>@banner.Titulo</span>
+                    <img src="@banner.ImagenUrl" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+                </a>
+            }
+        </section>
+    }
+
+    <section class="acciones">
+        <button class="accion" @onclick="() => eligiendoModalidad = true">
+            <span class="accion-circulo"><Icono Nombre="carrito" Tam="28" /></span> Comprar
+        </button>
+        <a class="accion" href="/regalo">
+            <span class="accion-circulo"><Icono Nombre="regalo" Tam="28" /></span> Regalo
+        </a>
+        <a class="accion" href="/saldo">
+            <span class="accion-circulo"><Icono Nombre="recarga" Tam="28" /></span> Recargar
+        </a>
+        <button class="accion" @onclick="() => mostrandoCodigo = true">
+            <span class="accion-circulo"><Icono Nombre="codigo" Tam="28" /></span> Código
+        </button>
+    </section>
+
+    @if (eligiendoModalidad)
+    {
+        <Modal AlCerrar="() => eligiendoModalidad = false">
+            <h2 class="centrado">Selecciona cómo quieres <span class="negativo">tu pedido hoy</span></h2>
+            <div class="modalidades">
+                <button class="modalidad" @onclick="() => Comprar(Modalidad.RetiroEnTienda)">
+                    <Icono Nombre="bolsa" Tam="40" />
+                    <strong>Retiro en tienda</strong>
+                    <span>Yo lo recogeré en la tienda</span>
+                </button>
+                <button class="modalidad principal" @onclick="() => Comprar(Modalidad.Domicilio)">
+                    <Icono Nombre="camion" Tam="40" />
+                    <strong>A domicilio</strong>
+                    <span>Quiero que me lo entreguen</span>
+                </button>
+            </div>
+        </Modal>
+    }
+
+    @if (mostrandoCodigo)
+    {
+        <Modal AlCerrar="() => mostrandoCodigo = false">
+            <h2 class="centrado">Presenta este código en caja para <span class="negativo">sumar tus puntos</span>.</h2>
+            <CodigoBarras Codigo="@cliente.CodigoCliente" />
+            <p class="codigo-digitos">@cliente.CodigoCliente</p>
+            <div class="fila" style="margin-top: 20px">
+                <div class="centrado">
+                    <p class="tenue pequeno">Saldo prepago</p>
+                    <p class="total negativo">@Formato.Dinero(cliente.SaldoPrepago)</p>
+                </div>
+                <div class="centrado">
+                    <p class="tenue pequeno">Saldo ganado</p>
+                    <p class="total">@Formato.Dinero(cliente.SaldoGanado)</p>
+                </div>
+            </div>
+        </Modal>
+    }
+}
+
+@code {
+    private ResumenCliente? cliente;
+    private List<Notificacion> banners = [];
+    private bool eligiendoModalidad;
+    private bool mostrandoCodigo;
+
+    protected override async Task CargarAsync()
+    {
+        cliente = await Api.Cliente();
+        banners = (await Api.Notificaciones()).Where(n => n.Tipo == "banner_principal").ToList();
+    }
+
+    private void Comprar(Modalidad modalidad)
+    {
+        Carrito.Modalidad = modalidad;
+        Navegacion.NavigateTo("/catalogo");
+    }
+}

@@ -1,0 +1,101 @@
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject ApiCliente Api
+@inject EstadoCarrito Carrito
+@inject NavigationManager Navegacion
+
+<div class="app">
+    <header class="cabecera">
+        <button class="boton-icono" aria-label="Abrir menú" @onclick="() => menuAbierto = true">
+            <Icono Nombre="menu" />
+        </button>
+        <a class="marca" href="/">Deprati</a>
+        <a class="boton-icono" href="/carrito" aria-label="Carrito">
+            <Icono Nombre="carrito" />
+            @if (Carrito.Unidades > 0)
+            {
+                <span class="contador">@Carrito.Unidades</span>
+            }
+        </a>
+    </header>
+
+    @if (menuAbierto)
+    {
+        <div class="telon" @onclick="() => menuAbierto = false"></div>
+        <nav class="cajon" aria-label="Menú principal">
+            <div class="cajon-cabecera">
+                <span class="marca">Deprati</span>
+                <button class="boton-icono" aria-label="Cerrar menú" @onclick="() => menuAbierto = false">
+                    <Icono Nombre="cerrar" />
+                </button>
+            </div>
+            <a href="/catalogo"><Icono Nombre="buscar" /> Catálogo</a>
+            <a href="/carrito"><Icono Nombre="carrito" /> Mi carrito</a>
+            <a href="/pedidos"><Icono Nombre="bolsa" /> Mis pedidos</a>
+            <a href="/saldo"><Icono Nombre="recarga" /> Saldo y recargas</a>
+            <a href="/regalo"><Icono Nombre="regalo" /> Tarjeta de regalo</a>
+            <p class="cajon-pie">
+                Prototipo de demostración. No es una aplicación oficial de Almacenes De Prati S.A.
+                Los elementos marcados como "Demo" son datos de ejemplo.
+            </p>
+        </nav>
+    }
+
+    <main class="contenido">
+        @Body
+    </main>
+
+    <nav class="barra-inferior" aria-label="Secciones">
+        <NavLink href="/" Match="NavLinkMatch.All"><Icono Nombre="inicio" /> Inicio</NavLink>
+        <NavLink href="/status"><Icono Nombre="estrella" /> Status</NavLink>
+        <NavLink href="/cupones"><Icono Nombre="cupon" /> Cupones</NavLink>
+        <NavLink href="/locales"><Icono Nombre="tienda" /> Locales</NavLink>
+        <NavLink href="/notificaciones">
+            <Icono Nombre="campana" /> Notificaciones
+            @if (notificacionesNuevas > 0)
+            {
+                <span class="punto-nuevo" title="@notificacionesNuevas nuevas"></span>
+            }
+        </NavLink>
+    </nav>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Ocurrió un error inesperado.
+    <a href="." class="reload">Recargar</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private bool menuAbierto;
+    private int notificacionesNuevas;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Carrito.AlCambiar += Refrescar;
+        Navegacion.LocationChanged += AlNavegar;
+        await ContarNotificaciones();
+    }
+
+    private void Refrescar() => InvokeAsync(StateHasChanged);
+
+    private void AlNavegar(object? origen, LocationChangedEventArgs e) => InvokeAsync(async () =>
+    {
+        menuAbierto = false;
+        await ContarNotificaciones();
+        StateHasChanged();
+    });
+
+    private async Task ContarNotificaciones()
+    {
+        // El punto rojo es decorativo: si la API no responde, cada página muestra su propio error.
+        try { notificacionesNuevas = (await Api.Cliente()).NotificacionesNuevas; }
+        catch (ErrorApi) { notificacionesNuevas = 0; }
+    }
+
+    public void Dispose()
+    {
+        Carrito.AlCambiar -= Refrescar;
+        Navegacion.LocationChanged -= AlNavegar;
+    }
+}

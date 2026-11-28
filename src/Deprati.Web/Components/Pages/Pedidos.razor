@@ -1,0 +1,63 @@
+@page "/pedidos"
+@inherits PaginaBase
+
+<PageTitle>Mis pedidos · Deprati</PageTitle>
+
+<h1 class="titulo-pagina">Historial de consumos</h1>
+
+<Aviso Mensaje="@Error" />
+
+@if (Cargando)
+{
+    <div class="cargador"></div>
+}
+else if (Error is null && pedidos.Count == 0)
+{
+    <p class="tenue centrado" style="margin: 48px 0 16px">Todavía no tienes pedidos.</p>
+    <a class="boton bloque" href="/catalogo">Ir al catálogo</a>
+}
+else
+{
+    <div class="pila">
+        @foreach (var pedido in pedidos)
+        {
+            <article class="tarjeta pila">
+                <div class="fila">
+                    <strong>@pedido.Numero</strong>
+                    <span class="tenue pequeno">@Formato.FechaHora(pedido.Fecha)</span>
+                </div>
+                <ul class="lista">
+                    @foreach (var item in pedido.Items)
+                    {
+                        <li class="fila" style="padding: 6px 0">
+                            <span>@item.Cantidad × @item.Nombre @(item.Talla.Length > 0 ? $"(talla {item.Talla})" : "")</span>
+                            <span>@Formato.Dinero(item.Importe)</span>
+                        </li>
+                    }
+                </ul>
+                <p class="tenue pequeno">
+                    @(pedido.Modalidad == Modalidad.RetiroEnTienda ? "Retiro en tienda" : "Entrega a domicilio"): @pedido.Destino
+                    · @(pedido.MetodoPago == MetodoPago.Saldo ? "Pagado con saldo" : "Crédito Deprati")
+                    @if (pedido.CostoEnvio > 0)
+                    {
+                        <span> · Envío @Formato.Dinero(pedido.CostoEnvio)</span>
+                    }
+                    @if (pedido.Descuento > 0)
+                    {
+                        <span> · Cupón @pedido.CodigoCupon -@Formato.Dinero(pedido.Descuento)</span>
+                    }
+                </p>
+                <div class="fila">
+                    <span class="etiqueta verde">+@pedido.PuntosGanados puntos</span>
+                    <span class="total">@Formato.Dinero(pedido.Total)</span>
+                </div>
+            </article>
+        }
+    </div>
+}
+
+@code {
+    private List<Pedido> pedidos = [];
+
+    protected override async Task CargarAsync() => pedidos = await Api.Pedidos();
+}
