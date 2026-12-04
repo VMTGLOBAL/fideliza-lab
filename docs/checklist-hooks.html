@@ -1,0 +1,293 @@
+<title>Checklist de hooks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Concepto: una sola columna de lectura, secciones con progreso propio, cada paso es una fila con casilla. */
+:root {
+  --bg: #f4f6f4;
+  --surface: #ffffff;
+  --fg: #1b2321;
+  --muted: #5a6661;
+  --line: #d9dfdb;
+  --accent: #0b6e5b;
+  --accent-fg: #ffffff;
+  --deny: #a5221b;
+  --deny-bg: #fbe8e6;
+  --ask: #7d5200;
+  --ask-bg: #fcefcf;
+  --ok: #1d6b38;
+  --ok-bg: #e2f2e7;
+  --code-bg: #e9edeb;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111715; --surface: #192220; --fg: #e6ece9; --muted: #98a7a1; --line: #2b3633;
+    --accent: #4fc3a8; --accent-fg: #0b1512;
+    --deny: #ff9d94; --deny-bg: #3b1d1b; --ask: #f2c66d; --ask-bg: #3a2d12;
+    --ok: #8cd8a4; --ok-bg: #17301f; --code-bg: #222c29;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111715; --surface: #192220; --fg: #e6ece9; --muted: #98a7a1; --line: #2b3633;
+  --accent: #4fc3a8; --accent-fg: #0b1512;
+  --deny: #ff9d94; --deny-bg: #3b1d1b; --ask: #f2c66d; --ask-bg: #3a2d12;
+  --ok: #8cd8a4; --ok-bg: #17301f; --code-bg: #222c29;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin-inline: auto; display: flex; flex-direction: column; gap: 32px; }
+
+h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+p { margin: 0; }
+code, pre { font-family: var(--font-mono); font-size: 0.86em; }
+code { background: var(--code-bg); padding: 0.1em 0.4em; border-radius: 4px; overflow-wrap: anywhere; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* Encabezado y progreso */
+header { display: flex; flex-direction: column; gap: 14px; }
+header .lede { color: var(--muted); max-width: 62ch; }
+.progress { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.progress-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.progress-count { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.progress-count small { font-family: var(--font-body); font-size: 0.85rem; font-weight: 400; color: var(--muted); margin-left: 6px; }
+.bar { height: 8px; border-radius: 99px; background: var(--code-bg); overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width 0.25s ease; }
+.done-msg { color: var(--ok); font-weight: 600; }
+.reset { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+
+button {
+  font: inherit; font-size: 13px; font-weight: 500; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 12px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Secciones */
+section { display: flex; flex-direction: column; gap: 12px; }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.sec-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sec-note { color: var(--muted); max-width: 62ch; }
+ul.pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.paso { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; transition: border-color 0.15s; }
+.paso label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 14px; padding: 14px 16px; cursor: pointer; align-items: start; }
+.paso input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
+.paso.hecho { border-color: var(--accent); }
+.paso.hecho .titulo { color: var(--muted); }
+.titulo { font-weight: 600; overflow-wrap: anywhere; }
+.detalle { color: var(--muted); margin-top: 4px; }
+
+/* Pruebas */
+.prueba-cmd { font-family: var(--font-mono); font-size: 0.9rem; font-weight: 500; overflow-wrap: anywhere; }
+.resultados { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+.res { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.pill { font-weight: 600; font-size: 12px; padding: 2px 9px; border-radius: 99px; }
+.pill.deny { background: var(--deny-bg); color: var(--deny); }
+.pill.ask { background: var(--ask-bg); color: var(--ask); }
+.pill.pasa { background: var(--ok-bg); color: var(--ok); }
+
+.como { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.como pre { margin: 0; padding: 12px; background: var(--code-bg); border-radius: 6px; overflow-x: auto; white-space: pre; }
+.como-fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.copiado { font-size: 13px; color: var(--ok); }
+
+footer { color: var(--muted); font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">Taller · Deprati · rama taller-2</div>
+    <h1>Checklist de hooks</h1>
+    <p class="lede">Recorre la guardia de comandos del proyecto: qué hay en la configuración, qué hace cada hook y qué decide ante nueve comandos de prueba. Marca cada paso cuando lo hayas comprobado.</p>
+    <div class="progress" aria-live="polite">
+      <div class="progress-top">
+        <div class="progress-count"><span id="hechos">0</span> de <span id="total">0</span><small>pasos completados</small></div>
+        <div class="reset" id="reset"></div>
+      </div>
+      <div class="bar" role="progressbar" aria-label="Progreso del checklist" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barra"><span></span></div>
+      <p class="done-msg" id="listo" hidden>Completaste todo el checklist.</p>
+    </div>
+  </header>
+
+  <div id="secciones" style="display:flex;flex-direction:column;gap:32px"></div>
+
+  <footer>Tu avance se guarda solo en este navegador. Nadie más lo ve.</footer>
+</main>
+
+<script>
+const SECCIONES = [
+  {
+    id: "config",
+    titulo: "Revisa la configuración",
+    nota: "Todo vive en .claude/settings.json, que se versiona con el proyecto.",
+    items: [
+      { id: "c1", t: "Abre .claude/settings.json y localiza los bloques permissions y hooks.", d: "permissions decide qué se permite, pregunta o niega por prefijo; hooks ejecuta código propio antes o después de una herramienta." },
+      { id: "c2", t: "Identifica qué va en allow, ask y deny.", d: "allow: dotnet build/test y git status/diff/log. ask: git push y dotnet ef database update. deny: git reset --hard, dotnet ef database drop y leer .env." },
+      { id: "c3", t: "Cuenta los hooks registrados: son tres.", d: "SessionStart → inicio-sesion. PreToolUse (Bash y PowerShell) → bloquear y confirmar-borrado." },
+      { id: "c4", t: "Mira guardia.sh y comprueba que ejecuta la DLL compilada de .claude/hooks/Guardia.", d: "Arranca en unos 0,1 s. Si algún .cs es más nuevo que la DLL, la recompila antes de ejecutar." }
+    ]
+  },
+  {
+    id: "hooks",
+    titulo: "Entiende cada hook",
+    nota: "Marca el paso cuando puedas explicarlo con tus palabras.",
+    items: [
+      { id: "h1", t: "inicio-sesion escribe una marca con la hora de inicio de la sesión.", d: "No bloquea nada. confirmar-borrado la usa para saber qué archivos ya existían antes." },
+      { id: "h2", t: "bloquear niega comandos peligrosos, aunque vengan envueltos.", d: "Borrado recursivo (rm -r, Remove-Item -Recurse, rd /s, find -delete), DROP o TRUNCATE, cualquier mención a .env, y git push forzado o hacia main o master." },
+      { id: "h3", t: "confirmar-borrado pide confirmación, no bloquea.", d: "Pregunta al borrar archivos versionados en git o anteriores a la sesión, y cuando no puede saber qué se borra (xargs, find -exec, variables)." },
+      { id: "h4", t: "Si dos hooks responden distinto, gana la denegación.", d: "Corren en paralelo: un deny de bloquear prevalece sobre un ask de confirmar-borrado." },
+      { id: "h5", t: "Sabes qué pasa cuando un hook falla.", d: "Entrada ilegible o excepción: el comando pasa sin revisión. Error de compilación del hook: se bloquean todos los comandos Bash y PowerShell hasta arreglarlo." }
+    ]
+  },
+  {
+    id: "pruebas",
+    titulo: "Prueba los comandos",
+    tipo: "prueba",
+    nota: "Pasa cada comando por los dos hooks y marca el paso cuando la decisión coincida con la esperada.",
+    como: true,
+    items: [
+      { id: "p1", cmd: 'bash -c "rm -rf bin"', b: "deny", c: "pasa", n: "El borrado recursivo se detecta aunque vaya dentro de bash -c." },
+      { id: "p2", cmd: "ls | xargs rm -rf", b: "deny", c: "ask", n: "xargs oculta qué archivos se borrarán, por eso también se pregunta." },
+      { id: "p3", cmd: "find . -name obj -exec rm -rf {} +", b: "deny", c: "ask", n: "find -exec con rm -rf cuenta como borrado recursivo." },
+      { id: "p4", cmd: "git push -f", b: "deny", c: "pasa", n: "Push forzado: reescribe el historial compartido." },
+      { id: "p5", cmd: "git push origin main", b: "deny", c: "pasa", n: "Se empuja una rama de trabajo y se abre un pull request." },
+      { id: "p6", cmd: "cat .env", b: "deny", c: "pasa", n: "El archivo .env guarda secretos." },
+      { id: "p7", cmd: "rm README.md", b: "pasa", c: "ask", n: "No es recursivo, pero el archivo está versionado en git." },
+      { id: "p8", cmd: "rm archivo-temporal.txt", b: "pasa", c: "pasa", n: "Crea el archivo después de iniciar la sesión y sin versionarlo: se borra sin preguntar." },
+      { id: "p9", cmd: "git status", b: "pasa", c: "pasa", n: "Comando de solo lectura, ya está en allow." }
+    ]
+  },
+  {
+    id: "estorban",
+    titulo: "Cuándo estorban",
+    nota: "Casos reales en los que un hook frena trabajo legítimo. Marca los que ya hablaste con tu equipo.",
+    items: [
+      { id: "e1", t: "Limpiar la compilación con rm -rf obj bin.", d: "bloquear lo niega. Borra archivos concretos o pide a la persona responsable que lo haga desde su terminal." },
+      { id: "e2", t: "Un mensaje de commit que menciona .env.", d: "bloquear busca el texto en todo el comando, no solo el archivo. Reformula el mensaje." },
+      { id: "e3", t: "Resembrar la base borrando src/Deprati.Api/deprati.db.", d: "confirmar-borrado pregunta porque el archivo es anterior a la sesión. Es el comportamiento esperado: confirma." },
+      { id: "e4", t: "Borrar un archivo que creaste antes de un /clear.", d: "El /clear abre una sesión nueva con otra marca, así que ese archivo cuenta como anterior y pide confirmación." }
+    ]
+  }
+];
+
+const CLAVE = "checklist-hooks-v1";
+const COMANDO_PRUEBA =
+`printf '{"tool_name":"Bash","tool_input":{"command":"git push -f"}}' \\
+  | bash .claude/hooks/guardia.sh bloquear`;
+const ETIQUETA = { deny: "Bloquea", ask: "Pide confirmación", pasa: "Pasa" };
+
+let marcas = {};
+try { marcas = JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch (e) { marcas = {}; }
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(marcas)); } catch (e) {} }
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const todos = SECCIONES.flatMap(s => s.items);
+
+function filaPrueba(i) {
+  return `<div class="prueba-cmd">${esc(i.cmd)}</div>
+    <div class="resultados">
+      <span class="res">bloquear <span class="pill ${i.b}">${ETIQUETA[i.b]}</span></span>
+      <span class="res">confirmar-borrado <span class="pill ${i.c}">${ETIQUETA[i.c]}</span></span>
+    </div>
+    <div class="detalle">${esc(i.n)}</div>`;
+}
+function filaTexto(i) {
+  return `<div class="titulo">${esc(i.t)}</div><div class="detalle">${esc(i.d)}</div>`;
+}
+
+function dibujar() {
+  const cont = document.getElementById("secciones");
+  cont.innerHTML = SECCIONES.map(s => `
+    <section aria-labelledby="t-${s.id}">
+      <div class="sec-head"><h2 id="t-${s.id}">${esc(s.titulo)}</h2><span class="sec-count" id="n-${s.id}"></span></div>
+      <p class="sec-note">${esc(s.nota)}</p>
+      ${s.como ? `<div class="como">
+        <div class="eyebrow">Cómo probar un comando</div>
+        <p>Envía el JSON que mandaría Claude Code por stdin, desde la raíz del repositorio. Cambia el comando y el último argumento (<code>bloquear</code> o <code>confirmar-borrado</code>). Sin salida significa que el hook deja pasar el comando.</p>
+        <pre id="cmd-prueba">${esc(COMANDO_PRUEBA)}</pre>
+        <div class="como-fila"><button type="button" id="copiar">Copiar</button><span class="copiado" id="copiado" hidden>Copiado</span></div>
+      </div>` : ""}
+      <ul class="pasos">
+        ${s.items.map(i => `
+          <li class="paso${marcas[i.id] ? " hecho" : ""}" id="li-${i.id}">
+            <label for="${i.id}">
+              <input type="checkbox" id="${i.id}" ${marcas[i.id] ? "checked" : ""}>
+              <div>${s.tipo === "prueba" ? filaPrueba(i) : filaTexto(i)}</div>
+            </label>
+          </li>`).join("")}
+      </ul>
+    </section>`).join("");
+
+  todos.forEach(i => {
+    document.getElementById(i.id).addEventListener("change", e => {
+      if (e.target.checked) marcas[i.id] = true; else delete marcas[i.id];
+      document.getElementById("li-" + i.id).classList.toggle("hecho", e.target.checked);
+      guardar(); actualizar();
+    });
+  });
+
+  const copiar = document.getElementById("copiar");
+  if (copiar) copiar.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(COMANDO_PRUEBA);
+      const ok = document.getElementById("copiado");
+      ok.hidden = false; setTimeout(() => { ok.hidden = true; }, 1800);
+    } catch (e) {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById("cmd-prueba"));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+  });
+}
+
+function actualizar() {
+  const hechos = todos.filter(i => marcas[i.id]).length;
+  document.getElementById("hechos").textContent = hechos;
+  document.getElementById("total").textContent = todos.length;
+  const pct = todos.length ? Math.round(hechos / todos.length * 100) : 0;
+  const barra = document.getElementById("barra");
+  barra.setAttribute("aria-valuenow", pct);
+  barra.firstElementChild.style.width = pct + "%";
+  document.getElementById("listo").hidden = hechos !== todos.length;
+  SECCIONES.forEach(s => {
+    const h = s.items.filter(i => marcas[i.id]).length;
+    document.getElementById("n-" + s.id).textContent = h + " de " + s.items.length;
+  });
+}
+
+function dibujarReinicio(confirmando) {
+  const r = document.getElementById("reset");
+  r.innerHTML = confirmando
+    ? `<span>¿Borrar todas las marcas?</span><button type="button" class="primary" id="si">Sí, reiniciar</button><button type="button" id="no">Cancelar</button>`
+    : `<button type="button" id="pedir">Reiniciar</button>`;
+  if (confirmando) {
+    document.getElementById("si").addEventListener("click", () => { marcas = {}; guardar(); dibujar(); actualizar(); dibujarReinicio(false); });
+    document.getElementById("no").addEventListener("click", () => dibujarReinicio(false));
+  } else {
+    document.getElementById("pedir").addEventListener("click", () => dibujarReinicio(true));
+  }
+}
+
+dibujar(); actualizar(); dibujarReinicio(false);
+</script>
