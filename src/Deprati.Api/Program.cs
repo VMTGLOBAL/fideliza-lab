@@ -14,7 +14,7 @@ var app = builder.Build();
 using (var alcance = app.Services.CreateScope())
 {
     var db = alcance.ServiceProvider.GetRequiredService<DepratiDbContext>();
-    db.Database.EnsureCreated();
+    db.CrearEsquema();
     var carpetaDatos = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, app.Configuration["Semilla:Ruta"] ?? "../../data"));
     Sembrador.Sembrar(db, carpetaDatos);
 }

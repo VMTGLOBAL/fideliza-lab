@@ -14,6 +14,7 @@ dotnet test --filter "FullyQualifiedName~CalculadoraEnvioPruebas"   # una clase 
 ```
 Otro puerto: `-- --urls http://localhost:5081` en la API y `-- --Api:UrlBase http://localhost:5081` en la Web.
 Resembrar SQLite: detén la API y borra `src/Deprati.Api/deprati.db`.
+PostgreSQL: la cadena de conexión (con su contraseña) va en user-secrets (`dotnet user-secrets set ... --project src/Deprati.Api`), nunca en `appsettings.json`; en user-secrets también se activa con `BaseDeDatos:Proveedor`. Detalle en el README.
 
 ## Mapa
 - `src/Deprati.Dominio`: entidades, reglas de negocio y DTO compartidos (`Contratos.cs`).
