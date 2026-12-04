@@ -22,7 +22,8 @@ public class ApiCliente(HttpClient http)
     public Task<List<MovimientoSaldo>> Movimientos() => Get<List<MovimientoSaldo>>("api/cliente/movimientos");
     public Task<Nivel[]> Niveles() => Get<Nivel[]>("api/niveles");
     public Task<List<Categoria>> Categorias() => Get<List<Categoria>>("api/categorias");
-    public Task<List<Producto>> Productos() => Get<List<Producto>>("api/productos");
+    public Task<List<Producto>> Productos(string? marca = null) =>
+        Get<List<Producto>>(string.IsNullOrWhiteSpace(marca) ? "api/productos" : $"api/productos?marca={Uri.EscapeDataString(marca)}");
     public Task<Producto> Producto(string sku) => Get<Producto>($"api/productos/{Uri.EscapeDataString(sku)}");
     public Task<List<Local>> Locales() => Get<List<Local>>("api/locales");
     public Task<List<Notificacion>> Notificaciones() => Get<List<Notificacion>>("api/notificaciones");

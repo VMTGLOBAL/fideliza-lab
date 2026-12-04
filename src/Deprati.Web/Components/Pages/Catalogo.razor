@@ -24,6 +24,17 @@ else if (Error is null)
         }
     </div>
 
+    <label class="campo" style="margin-bottom: 16px">
+        Marca
+        <select value="@Marca" @onchange="ElegirMarca" aria-label="Filtrar por marca">
+            <option value="">Todas las marcas</option>
+            @foreach (var nombre in marcas)
+            {
+                <option value="@nombre">@nombre</option>
+            }
+        </select>
+    </label>
+
     <p class="tenue pequeno" style="margin-bottom: 12px">@Filtrados.Count productos</p>
 
     @if (Filtrados.Count == 0)
@@ -58,9 +69,12 @@ else if (Error is null)
 
 @code {
     [SupplyParameterFromQuery] public string? Categoria { get; set; }
+    [SupplyParameterFromQuery] public string? Marca { get; set; }
 
     private List<Producto> productos = [];
     private List<string> categorias = [];
+    private List<string> marcas = [];
+    private string? marcaCargada;
     private string busqueda = "";
 
     private List<Producto> Filtrados => productos
@@ -71,15 +85,41 @@ else if (Error is null)
 
     protected override async Task CargarAsync()
     {
-        productos = await Api.Productos();
+        // El catálogo completo da las opciones de marca y de categoría; el listado puede venir filtrado por marca.
+        var todos = await Api.Productos();
+        marcas = todos.Select(p => p.Marca)
+            .Where(m => !string.IsNullOrWhiteSpace(m))
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .Order(StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+        productos = string.IsNullOrWhiteSpace(Marca) ? todos : await Api.Productos(Marca);
+        marcaCargada = Marca;
+
         // Se muestran las categorías principales del sitio, en su orden, que tienen productos cargados.
-        var conProductos = productos.Select(p => p.Categoria).ToHashSet();
+        var conProductos = todos.Select(p => p.Categoria).ToHashSet();
         categorias = (await Api.Categorias())
             .Where(c => c.PadreId is null && conProductos.Contains(c.Nombre))
             .Select(c => c.Nombre)
             .ToList();
     }
 
-    private void Elegir(string? categoria) =>
-        Navegacion.NavigateTo(categoria is null ? "/catalogo" : $"/catalogo?categoria={Uri.EscapeDataString(categoria)}");
+    // Cambiar la marca solo cambia la URL: la página se reutiliza y el listado se vuelve a pedir aquí.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Cargando || Marca == marcaCargada) return;
+        marcaCargada = Marca;
+        await Ejecutar(async () => productos = await Api.Productos(Marca));
+    }
+
+    private void Elegir(string? categoria) => Ir(categoria, Marca);
+
+    private void ElegirMarca(ChangeEventArgs evento) => Ir(Categoria, evento.Value?.ToString());
+
+    private void Ir(string? categoria, string? marca)
+    {
+        var filtros = new List<string>();
+        if (!string.IsNullOrWhiteSpace(categoria)) filtros.Add($"categoria={Uri.EscapeDataString(categoria)}");
+        if (!string.IsNullOrWhiteSpace(marca)) filtros.Add($"marca={Uri.EscapeDataString(marca)}");
+        Navegacion.NavigateTo(filtros.Count == 0 ? "/catalogo" : $"/catalogo?{string.Join('&', filtros)}");
+    }
 }

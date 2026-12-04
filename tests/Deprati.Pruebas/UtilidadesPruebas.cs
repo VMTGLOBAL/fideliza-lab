@@ -75,3 +75,31 @@ public class LectorCsvPruebas
         throw new DirectoryNotFoundException("No se encontró la carpeta data/ subiendo desde la carpeta de pruebas.");
     }
 }
+
+public class FiltroProductosPruebas
+{
+    private static readonly Producto[] Catalogo =
+    [
+        new() { Sku = "1", Nombre = "Camisa", Marca = "Pat Primo" },
+        new() { Sku = "2", Nombre = "Jean", Marca = "Pat Primo" },
+        new() { Sku = "3", Nombre = "Zapatos", Marca = "Amanda" },
+    ];
+
+    [Theory]
+    [InlineData("Pat Primo", 2)]
+    [InlineData("pat primo", 2)]
+    [InlineData("  AMANDA  ", 1)]
+    public void Por_marca_deja_solo_los_productos_de_esa_marca_sin_distinguir_mayusculas_ni_espacios(string marca, int esperados) =>
+        Assert.Equal(esperados, Catalogo.AsQueryable().PorMarca(marca).Count());
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Por_marca_sin_marca_devuelve_todo_el_catalogo(string? marca) =>
+        Assert.Equal(Catalogo.Length, Catalogo.AsQueryable().PorMarca(marca).Count());
+
+    [Fact]
+    public void Por_marca_inexistente_devuelve_una_lista_vacia() =>
+        Assert.Empty(Catalogo.AsQueryable().PorMarca("Marca que no existe"));
+}
