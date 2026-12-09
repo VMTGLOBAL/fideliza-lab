@@ -26,6 +26,8 @@ PostgreSQL: la cadena de conexión (con su contraseña) va en user-secrets (`dot
 
 ## Arquitectura
 - Objetivo: arquitectura hexagonal. `Deprati.Dominio` no depende de infraestructura.
+- Hecho para Pedidos: puerto `IRepositorioPedidos` (Dominio), adaptador `RepositorioPedidosEf` (`Api/Datos/`) y registro con `AddModuloPedidos` (`Api/ModuloPedidos.cs`). `ArquitecturaPruebas` vigila que el Dominio no referencie EF Core.
+- Pendiente: el resto de endpoints de `Program.cs` (catálogo, cliente, cupones, tarjetas, notificaciones, `cotizar`) sigue usando `DepratiDbContext` directamente; al migrarlos, copia el patrón de Pedidos.
 
 ## Cómo trabajamos
 - Código, comentarios, mensajes al usuario y documentación en español.

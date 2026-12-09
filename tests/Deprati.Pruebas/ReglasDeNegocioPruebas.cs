@@ -1,4 +1,5 @@
 using Deprati.Dominio;
+using Deprati.Dominio.Contratos;
 
 namespace Deprati.Pruebas;
 
@@ -294,5 +295,51 @@ public class ServicioPedidosPruebas
 
         Assert.Throws<ErrorDominio>(() => ServicioPedidos.Crear(ClienteDemo(), [new(Blusa(), 1, "M")], sinDireccion, MetodoPago.CreditoDeprati, null, Hoy));
         Assert.Throws<ErrorDominio>(() => ServicioPedidos.Crear(ClienteDemo(), [new(Blusa(), 1, "M")], sinTienda, MetodoPago.CreditoDeprati, null, Hoy));
+    }
+
+    [Fact]
+    public async Task Crear_pedido_asincrono_carga_del_repositorio_cobra_y_guarda()
+    {
+        var cliente = ClienteDemo();
+        var cupon = new Cupon { Codigo = "BIENVENIDA10", DescuentoPct = 10, VenceEl = Hoy.AddDays(1) };
+        var repositorio = new RepositorioPedidosEnMemoria(cliente)
+        {
+            Productos = { Blusa() },
+            Locales = { Tienda },
+            Cupones = { cupon },
+        };
+        var solicitud = new SolicitudPedido(Modalidad.RetiroEnTienda, Tienda.Id, null, null, MetodoPago.Saldo,
+            " bienvenida10 ", [new("17826458", 1, "M")]);
+
+        var pedido = await new ServicioPedidos(repositorio).CrearAsync(solicitud, Hoy);
+
+        Assert.Same(pedido, Assert.Single(repositorio.Guardados));
+        Assert.Equal(Tienda.Id, pedido.LocalId);
+        Assert.Equal("BIENVENIDA10", pedido.CodigoCupon);
+        Assert.Equal(2.00m, pedido.Descuento);
+        Assert.Equal(17.99m, pedido.Total);
+        Assert.True(cupon.Usado);
+        Assert.Equal(19 + pedido.PuntosGanados, cliente.Puntos);
+        Assert.NotEmpty(cliente.Movimientos);
+    }
+
+    [Theory]
+    [InlineData("NOEXISTE", 7, null, "No existe el producto NOEXISTE.")]
+    [InlineData("17826458", 999, null, "La tienda elegida no existe.")]
+    [InlineData("17826458", 7, " noexiste ", "No existe el cupón NOEXISTE.")]
+    public async Task Crear_pedido_asincrono_rechaza_sku_tienda_o_cupon_inexistentes_y_no_guarda_nada(
+        string sku, int localId, string? codigoCupon, string mensaje)
+    {
+        var cliente = ClienteDemo();
+        var repositorio = new RepositorioPedidosEnMemoria(cliente) { Productos = { Blusa() }, Locales = { Tienda } };
+        var solicitud = new SolicitudPedido(Modalidad.RetiroEnTienda, localId, null, null, MetodoPago.Saldo,
+            codigoCupon, [new(sku, 1, "M")]);
+
+        var error = await Assert.ThrowsAsync<ErrorDominio>(() => new ServicioPedidos(repositorio).CrearAsync(solicitud, Hoy));
+
+        Assert.Equal(mensaje, error.Message);
+        Assert.Empty(repositorio.Guardados);
+        Assert.Equal(29.28m, cliente.SaldoTotal);
+        Assert.Empty(cliente.Movimientos);
     }
 }

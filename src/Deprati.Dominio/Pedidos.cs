@@ -1,3 +1,5 @@
+using Deprati.Dominio.Contratos;
+
 namespace Deprati.Dominio;
 
 public enum Modalidad { RetiroEnTienda, Domicilio }
@@ -42,9 +44,52 @@ public record LineaCarrito(Producto Producto, int Cantidad, string Talla);
 
 public record DatosEntrega(Modalidad Modalidad, Local? Local, string Ciudad, string Direccion);
 
-public static class ServicioPedidos
+/// <summary>
+/// Caso de uso «crear pedido». <see cref="CrearAsync"/> pide sus datos al puerto <see cref="IRepositorioPedidos"/>;
+/// <see cref="Crear"/> y <see cref="ResolverEntrega"/> son reglas puras, sin persistencia.
+/// </summary>
+public class ServicioPedidos(IRepositorioPedidos repositorio)
 {
     public const int CantidadMaximaPorLinea = 10;
+
+    /// <summary>Carga productos, tienda, cupón y cliente desde el repositorio, arma el pedido y lo guarda.</summary>
+    public async Task<Pedido> CrearAsync(SolicitudPedido solicitud, DateTime fecha)
+    {
+        var lineas = await CargarLineasAsync(solicitud);
+        var local = await CargarLocalAsync(solicitud);
+        var cupon = await CargarCuponAsync(solicitud);
+        var entrega = new DatosEntrega(solicitud.Modalidad, local, solicitud.Ciudad ?? "", solicitud.Direccion ?? "");
+        var cliente = await repositorio.ObtenerClienteDemoAsync();
+
+        var pedido = Crear(cliente, lineas, entrega, solicitud.MetodoPago, cupon, fecha);
+        await repositorio.GuardarAsync(pedido);
+        return pedido;
+    }
+
+    private async Task<List<LineaCarrito>> CargarLineasAsync(SolicitudPedido solicitud)
+    {
+        var lineas = new List<LineaCarrito>();
+        foreach (var linea in solicitud.Lineas ?? [])
+        {
+            var producto = await repositorio.BuscarProductoAsync(linea.Sku)
+                ?? throw new ErrorDominio($"No existe el producto {linea.Sku}.");
+            lineas.Add(new LineaCarrito(producto, linea.Cantidad, linea.Talla ?? ""));
+        }
+        return lineas;
+    }
+
+    private async Task<Local?> CargarLocalAsync(SolicitudPedido solicitud)
+    {
+        if (solicitud.Modalidad != Modalidad.RetiroEnTienda || solicitud.LocalId is not { } localId) return null;
+        return await repositorio.BuscarLocalAsync(localId) ?? throw new ErrorDominio("La tienda elegida no existe.");
+    }
+
+    private async Task<Cupon?> CargarCuponAsync(SolicitudPedido solicitud)
+    {
+        if (string.IsNullOrWhiteSpace(solicitud.CodigoCupon)) return null;
+        var codigo = solicitud.CodigoCupon.Trim().ToUpperInvariant();
+        return await repositorio.BuscarCuponAsync(codigo) ?? throw new ErrorDominio($"No existe el cupón {codigo}.");
+    }
 
     /// <summary>
     /// Arma el pedido, cobra al cliente si paga con saldo, suma sus puntos y marca el cupón como usado.

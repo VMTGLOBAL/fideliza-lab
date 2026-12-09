@@ -54,17 +54,26 @@ Orden de capas del `CLAUDE.md` raíz: Dominio (1-2) → pruebas del Dominio (3-5
 
 ## Checklist
 - [x] 0. Crear `plan/refactor-pedidos-hexagonal.md`
-- [ ] Línea base: respuestas de POST /api/pedidos guardadas y total de pruebas anotado
-- [ ] 1. Puerto `IRepositorioPedidos` en Dominio
-- [ ] 2. `ServicioPedidos` con constructor y `CrearAsync` (estáticos intactos)
-- [ ] 3. `RepositorioPedidosEnMemoria` en pruebas
-- [ ] 4. Pruebas de `CrearAsync` en `ServicioPedidosPruebas`
-- [ ] 5. `ArquitecturaPruebas` con `GetReferencedAssemblies`
-- [ ] 6. Adaptador `RepositorioPedidosEf` en `Datos/`
-- [ ] 7. `AddModuloPedidos` en `ModuloPedidos.cs`
-- [ ] 8. `Program.cs`: una línea de registro y endpoint delgado
-- [ ] Comparación antes/después idéntica (salvo número, fecha, id)
+- [x] Línea base: respuestas de POST /api/pedidos guardadas y total de pruebas anotado (60 pruebas en verde)
+  - SQLite aislada: 9 casos en `scratchpad/antes-respuestas.txt` (referencia)
+  - **PostgreSQL (decisión de la usuaria):** 9 casos en `scratchpad/pg-antes-respuestas.txt`, corridos contra la API del 5080. Estado previo en `scratchpad/pg-antes-estado-*.json`
+- [x] Restaurar PostgreSQL: **no se restaura** (decisión de la usuaria: «deja los datos y agrega los nuevos»). Los pedidos del "después" se suman a los del "antes".
+  - Consecuencia para el "después": `BIENVENIDA10` ya está usado y `VERANO20` venció (2026-10-31). Se usará `MODA15` (mínimo $50, 3 blusas = $71.97) en el caso 08 y una recarga de saldo antes del caso 01. La comparación es por estructura y reglas (códigos HTTP, mensajes, campos y cálculos), no por valores absolutos de saldo.
+- [x] 1. Puerto `IRepositorioPedidos` en Dominio
+- [x] 2. `ServicioPedidos` con constructor y `CrearAsync` (estáticos intactos)
+- [x] 3. `RepositorioPedidosEnMemoria` en pruebas
+- [x] 4. Pruebas de `CrearAsync` en `ServicioPedidosPruebas`
+- [x] 5. `ArquitecturaPruebas` con `GetReferencedAssemblies`
+- [x] 6. Adaptador `RepositorioPedidosEf` en `Datos/`
+- [x] 7. `AddModuloPedidos` en `ModuloPedidos.cs`
+- [x] 8. `Program.cs`: una línea de registro y endpoint delgado
+- [x] Comparación antes/después idéntica (salvo número y fecha)
+  - [x] SQLite: 9 casos + estado final, 41 líneas, IDÉNTICO
+  - [x] PostgreSQL: 17 comprobaciones OK (recarga $50 + 9 casos; `MODA15` con 3 blusas en el caso 08). El primer intento falló con 53300 «too many connections» y se resolvió al detener la API del 5080
 - [ ] `dotnet test` en verde, `verificar` y `revisor-calidad` sin hallazgos bloqueantes
+
+## Alcance acordado
+Primero solo Pedidos. Criterio acotado: `DepratiDbContext` no aparece en `ServicioPedidos`, en el endpoint `POST /pedidos` ni en el Dominio. El resto de endpoints de `Program.cs` queda para una segunda etapa.
 
 ## Fuera de alcance (deuda anotada)
 - `/pedidos/cotizar` y `GET /pedidos` siguen con `DbContext`.

@@ -5,7 +5,7 @@ paths:
 ---
 # Base de datos
 
-- Objetivo: cada repositorio de `Datos/` implementa un puerto del Dominio (`RepositorioPedidos : IRepositorioPedidos`).
+- Objetivo: cada repositorio de `Datos/` implementa un puerto del Dominio (`RepositorioPedidosEf : IRepositorioPedidos`; el sufijo `Ef` nombra la tecnología del adaptador).
 - Objetivo: `DepratiDbContext` solo se usa dentro de `Datos/`; fuera de ahí se inyecta el puerto.
 - El motor se elige con `BaseDeDatos:Proveedor` (`Sqlite`, `SqlServer`, `PostgreSql`) y la cadena de `ConnectionStrings` del mismo nombre, salvo que `BaseDeDatos:Conexion` indique otro nombre. Solo `DepratiDbContext.Configurar` nombra proveedores.
 - El esquema lo crea `DepratiDbContext.CrearEsquema` al arrancar y nunca borra tablas ni datos: solo crea las tablas que faltan (`SqlState` 42P01) y deja pasar cualquier otro error.

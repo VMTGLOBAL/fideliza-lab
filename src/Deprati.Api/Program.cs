@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Deprati.Api;
 using Deprati.Api.Datos;
 using Deprati.Dominio;
 using Deprati.Dominio.Contratos;
@@ -8,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddDbContext<DepratiDbContext>(o => DepratiDbContext.Configurar(o, builder.Configuration));
+builder.Services.AddModuloPedidos();
 
 var app = builder.Build();
 
@@ -153,15 +155,8 @@ api.MapPost("/pedidos/cotizar", async (SolicitudPedido solicitud, DepratiDbConte
     return new CotizacionPedido(subtotal, descuento, costoEnvio, subtotal - descuento + costoEnvio, tiempo);
 });
 
-api.MapPost("/pedidos", async (SolicitudPedido solicitud, DepratiDbContext db) =>
-{
-    var (lineas, entrega, cupon) = await CargarPedido(solicitud, db);
-    var cliente = await ClienteDemo(db);
-    var pedido = ServicioPedidos.Crear(cliente, lineas, entrega, solicitud.MetodoPago, cupon, DateTime.UtcNow);
-    db.Pedidos.Add(pedido);
-    await db.SaveChangesAsync();
-    return pedido;
-});
+api.MapPost("/pedidos", (SolicitudPedido solicitud, ServicioPedidos servicio) =>
+    servicio.CrearAsync(solicitud, DateTime.UtcNow));
 
 app.Run();
 
