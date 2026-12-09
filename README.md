@@ -53,8 +53,31 @@ El motor se elige en `src/Deprati.Api/appsettings.json`:
 ```
 
 Valores válidos: `Sqlite`, `SqlServer` y `PostgreSql`. Cada uno usa la cadena de conexión
-con su mismo nombre en `ConnectionStrings`. Solo SQLite se ha ejecutado; SQL Server y
-PostgreSQL están configurados pero sin probar contra un servidor real.
+con su mismo nombre en `ConnectionStrings`, salvo que `BaseDeDatos:Conexion` indique otro
+nombre. SQLite y PostgreSQL (Supabase) se han ejecutado; SQL Server está configurado pero
+sin probar contra un servidor real.
+
+### PostgreSQL (servidor compartido)
+
+Las contraseñas no van en `appsettings.json`: se guardan en user-secrets, que solo se carga
+en `Development` y no se versiona.
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:PostgreSql" "Host=<host>;Port=5432;Database=<base>;Username=<usuario>;Password=<clave>;SSL Mode=Require;Search Path=<esquema>" --project src/Deprati.Api
+dotnet user-secrets set "BaseDeDatos:Proveedor" "PostgreSql" --project src/Deprati.Api
+```
+
+- Si la cadena tiene otro nombre (por ejemplo `ConnectionStrings:facilitador`), añade
+  `dotnet user-secrets set "BaseDeDatos:Conexion" "facilitador" --project src/Deprati.Api`.
+- Supabase: usa el pooler en modo sesión (usuario `<usuario>.<ref>`), no el host directo `db.<ref>.supabase.co`, que solo tiene IPv6.
+- Si la base ya tiene tablas ajenas (como `auth` y `storage` en Supabase), `EnsureCreated`
+  no crea nada; `DepratiDbContext.CrearEsquema` crea entonces las tablas de la app en el
+  primer esquema de `Search Path`. Sin `Search Path` irían a `public`.
+- Cada persona necesita su propio esquema o base: la app opera con un único cliente de
+  ejemplo, así que compartirlo mezclaría saldos y pedidos.
+- Para resembrar en PostgreSQL no basta con borrar `deprati.db`: hay que borrar las tablas
+  de tu esquema (o su base) con la API detenida.
+- Para volver a SQLite: `dotnet user-secrets remove "BaseDeDatos:Proveedor" --project src/Deprati.Api`.
 
 ## Datos: qué es real y qué es de ejemplo
 

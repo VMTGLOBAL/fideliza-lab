@@ -1,5 +1,8 @@
+using System.Data.Common;
 using Deprati.Dominio;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Deprati.Api.Datos;
 
@@ -30,18 +33,45 @@ public class DepratiDbContext(DbContextOptions<DepratiDbContext> options) : DbCo
         modelo.Entity<Pedido>().HasMany(p => p.Items).WithOne().HasForeignKey(i => i.PedidoId);
     }
 
-    /// <summary>Elige el motor según BaseDeDatos:Proveedor (Sqlite, SqlServer o PostgreSql).</summary>
+    // SqlState 42P01 (undefined_table en PostgreSQL): la base existe pero faltan las tablas de la app.
+    private const string TablaInexistente = "42P01";
+
+    /// <summary>
+    /// Crea el esquema si falta, sin borrar nunca nada. EnsureCreated no hace nada cuando la base ya tiene tablas
+    /// ajenas a la app (por ejemplo la base postgres de Supabase, con auth y storage); en ese caso, y solo si la
+    /// consulta de prueba falla por «tabla inexistente», se crean las tablas de la app. Cualquier otro error
+    /// (credenciales, permisos, columnas distintas) se propaga tal cual.
+    /// </summary>
+    public void CrearEsquema()
+    {
+        if (Database.EnsureCreated()) return;
+        try
+        {
+            Clientes.AsNoTracking().Any();
+        }
+        catch (DbException ex) when (ex.SqlState == TablaInexistente)
+        {
+            Database.GetService<IRelationalDatabaseCreator>().CreateTables();
+        }
+    }
+
+    /// <summary>
+    /// Elige el motor según BaseDeDatos:Proveedor (Sqlite, SqlServer o PostgreSql). La cadena se busca en
+    /// ConnectionStrings con el nombre del proveedor, salvo que BaseDeDatos:Conexion indique otro nombre.
+    /// </summary>
     public static void Configurar(DbContextOptionsBuilder opciones, IConfiguration configuracion)
     {
         var proveedor = configuracion["BaseDeDatos:Proveedor"] ?? "Sqlite";
-        var cadena = configuracion.GetConnectionString(proveedor)
-            ?? throw new InvalidOperationException($"Falta ConnectionStrings:{proveedor} en la configuración.");
+        var nombreCadena = configuracion["BaseDeDatos:Conexion"] ?? proveedor;
+        var cadena = configuracion.GetConnectionString(nombreCadena)
+            ?? throw new InvalidOperationException($"Falta ConnectionStrings:{nombreCadena} en la configuración.");
 
         switch (proveedor.ToLowerInvariant())
         {
             case "sqlite": opciones.UseSqlite(cadena); break;
             case "sqlserver": opciones.UseSqlServer(cadena); break;
-            case "postgresql": opciones.UseNpgsql(cadena); break;
+            // Reintenta ante cortes transitorios de red con un servidor remoto.
+            case "postgresql": opciones.UseNpgsql(cadena, o => o.EnableRetryOnFailure()); break;
             default:
                 throw new InvalidOperationException(
                     $"BaseDeDatos:Proveedor \"{proveedor}\" no es válido. Usa Sqlite, SqlServer o PostgreSql.");

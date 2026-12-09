@@ -14,7 +14,7 @@ var app = builder.Build();
 using (var alcance = app.Services.CreateScope())
 {
     var db = alcance.ServiceProvider.GetRequiredService<DepratiDbContext>();
-    db.Database.EnsureCreated();
+    db.CrearEsquema();
     var carpetaDatos = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, app.Configuration["Semilla:Ruta"] ?? "../../data"));
     Sembrador.Sembrar(db, carpetaDatos);
 }
@@ -34,10 +34,11 @@ api.MapGet("/categorias", async (DepratiDbContext db) => await db.Categorias.AsN
 
 api.MapGet("/marcas", async (DepratiDbContext db) => await db.Marcas.AsNoTracking().OrderBy(m => m.Nombre).ToListAsync());
 
-api.MapGet("/productos", async (string? categoria, string? q, DepratiDbContext db) =>
+api.MapGet("/productos", async (string? categoria, string? marca, string? q, DepratiDbContext db) =>
 {
     var consulta = db.Productos.AsNoTracking();
     if (!string.IsNullOrWhiteSpace(categoria)) consulta = consulta.Where(p => p.Categoria == categoria);
+    consulta = consulta.PorMarca(marca);
     if (!string.IsNullOrWhiteSpace(q))
     {
         var patron = $"%{q.Trim().ToLower()}%";

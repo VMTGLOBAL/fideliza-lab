@@ -490,3 +490,4 @@ borrar/
 *.db
 *.db-shm
 *.db-wal
+CLAUDE.local.md
