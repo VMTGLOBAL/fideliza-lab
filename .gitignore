@@ -491,3 +491,4 @@ borrar/
 *.db-shm
 *.db-wal
 CLAUDE.local.md
+.claude/worktrees/
