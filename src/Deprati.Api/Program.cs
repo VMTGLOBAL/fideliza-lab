@@ -10,6 +10,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddDbContext<DepratiDbContext>(o => DepratiDbContext.Configurar(o, builder.Configuration));
 builder.Services.AddModuloPedidos();
+builder.Services.AddModuloCatalogo();
+builder.Services.AddModuloNotificaciones();
+builder.Services.AddModuloCliente();
+builder.Services.AddModuloCupones();
+builder.Services.AddModuloTarjetasRegalo();
+builder.Services.AddModuloCotizacion();
 
 var app = builder.Build();
 
